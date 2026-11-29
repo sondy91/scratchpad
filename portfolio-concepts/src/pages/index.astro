@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091018" />
+    <title>Austin Sonderman | Portfolio Concepts</title>
+    <link rel="stylesheet" href="/concepts.css" />
+    <script is:inline src="/concepts.js" defer></script>
+  </head>
+  <body>
+    <header class="switcher">
+      <a class="wordmark" href="#hud">Austin Sonderman <span>Portfolio concepts</span></a>
+      <nav class="concept-tabs" aria-label="Portfolio concepts">
+        <a href="#hud" aria-current="page">HUD</a>
+        <a href="#glass">Glass</a>
+        <a href="#terminal">CRT</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="hud" class="concept" aria-label="HUD concept">
+        <div class="hud-stage">
+          <div class="hud-grid" aria-hidden="true"></div>
+          <div class="hud-identity">
+            <h1>Austin Sonderman</h1>
+            <p>AI software engineer</p>
+          </div>
+          <div class="hud-assembly">
+            <div class="outer-orbit" aria-hidden="true"></div>
+            <div class="inner-orbit" aria-hidden="true"></div>
+            <div class="orbit-axis" aria-hidden="true"></div>
+            <div class="portrait-anchor" aria-hidden="true">
+              <div class="hud-portrait" data-portrait>
+                <img src="/portrait.webp" alt="" fetchpriority="high" />
+              </div>
+            </div>
+            <div class="reticle" aria-hidden="true"></div>
+            <nav class="hud-nav" aria-label="Portfolio sections">
+              <button data-hud="work" aria-pressed="true"><span class="node-dot"></span>Work</button>
+              <button data-hud="about" aria-pressed="false"><span class="node-dot"></span>About</button>
+              <button data-hud="notes" aria-pressed="false"><span class="node-dot"></span>Notes</button>
+              <button data-hud="contact" aria-pressed="false"><span class="node-dot"></span>Contact</button>
+            </nav>
+          </div>
+          <div class="hud-caption" aria-live="polite">
+            <span>Selected work</span>
+            <p>AI applications, cloud platforms, and tools for developers.</p>
+          </div>
+        </div>
+        <aside class="review-note"><strong>HUD</strong><p>Move your pointer across the portrait or select a floating control.</p><span>Portrait motion study</span></aside>
+      </section>
+
+      <section id="glass" class="concept" aria-label="Glass concept" hidden>
+        <div class="glass-stage">
+          <canvas id="particles" aria-hidden="true"></canvas>
+          <header class="glass-header">
+            <span class="glass-name"><i aria-hidden="true"></i>Austin Sonderman</span>
+            <span>AI software engineer</span>
+          </header>
+          <div class="glass-story" aria-live="polite">
+            <h2>Selected<br />work</h2>
+            <p>AI applications, cloud platforms, and developer tools.</p>
+          </div>
+          <nav class="glass-nav" aria-label="Portfolio sections">
+            <button data-form="0" aria-pressed="true">Work</button>
+            <button data-form="1" aria-pressed="false">About</button>
+            <button data-form="2" aria-pressed="false">Notes</button>
+            <button data-form="3" aria-pressed="false">Contact</button>
+          </nav>
+        </div>
+        <aside class="review-note"><strong>Glass</strong><p>Change sections to see the particle field take a new shape.</p><span>Motion and depth study</span></aside>
+      </section>
+
+      <section id="terminal" class="concept" aria-label="CRT concept" hidden>
+        <div class="crt-stage">
+          <div class="console-shell">
+            <div class="console-bezel">
+              <div class="console-mark"><span>AUSTIN SONDERMAN</span><span><i aria-hidden="true"></i> PUBLIC PROFILE</span></div>
+              <div class="crt-screen">
+                <div class="crt-profile">
+                  <div class="crt-portrait" aria-hidden="true"><img src="/portrait.webp" alt="" /></div>
+                  <div><h2>Austin<br /> Sonderman</h2><p>AI software engineer</p></div>
+                </div>
+                <div class="crt-chat">
+                  <div class="crt-messages" role="log" aria-label="Profile conversation" aria-relevant="additions" tabindex="0">
+                    <p><strong>Austin / profile</strong>Pick a prompt or ask about my work.</p>
+                  </div>
+                  <div class="crt-prompts" aria-label="Suggested questions">
+                    <button data-query="What are you building?">What are you building?</button>
+                    <button data-query="What do you work with?">What do you work with?</button>
+                  </div>
+                  <form class="crt-form">
+                    <label for="crt-input">Ask the profile</label>
+                    <div><span aria-hidden="true">&gt;</span><input id="crt-input" name="question" required maxlength="160" placeholder="Ask a question" autocomplete="off" /><button type="submit">Send ↵</button></div>
+                  </form>
+                </div>
+              </div>
+              <div class="console-foot"><span>Local demo · scripted answers</span><div aria-hidden="true"></div></div>
+            </div>
+          </div>
+        </div>
+        <aside class="review-note"><strong>CRT</strong><p>Try a suggested question or type one about Austin’s work.</p><span>Conversation study</span></aside>
+      </section>
+    </main>
+  </body>
+</html>
