@@ -1,4 +1,4 @@
-"""Extract single-face expression weights from a constant-frame-rate video."""
+"""Extract facial expression weights and head rotation from a fixed-rate video."""
 
 import argparse
 import json
@@ -7,6 +7,15 @@ from pathlib import Path
 
 import cv2
 import mediapipe as mp
+import numpy as np
+
+
+def nearest_rotation(matrix):
+    """Remove scale and shear from the face transform."""
+    left, _, right = np.linalg.svd(matrix)
+    if np.linalg.det(left @ right) < 0:
+        left[:, -1] *= -1
+    return left @ right
 
 
 def capture(video_path, model_path, smoothing):
@@ -25,9 +34,13 @@ def capture(video_path, model_path, smoothing):
             running_mode=mp.tasks.vision.RunningMode.VIDEO,
             num_faces=1,
             output_face_blendshapes=True,
+            output_facial_transformation_matrixes=True,
         )
         frames = []
+        head_rotations = []
         smoothed = {}
+        neutral_rotation = None
+        smoothed_rotation = None
         with mp.tasks.vision.FaceLandmarker.create_from_options(options) as detector:
             while True:
                 ok, pixels = video.read()
@@ -39,7 +52,9 @@ def capture(video_path, model_path, smoothing):
                 result = detector.detect_for_video(image, time_ms)
                 if not result.face_blendshapes:
                     frames.append(None)
+                    head_rotations.append(None)
                     smoothed = {}
+                    smoothed_rotation = None
                     continue
                 weights = {}
                 for category in result.face_blendshapes[0]:
@@ -51,12 +66,31 @@ def capture(video_path, model_path, smoothing):
                         )
                 frames.append(weights)
                 smoothed = weights
+
+                if not result.facial_transformation_matrixes:
+                    head_rotations.append(None)
+                    smoothed_rotation = None
+                    continue
+
+                matrix = result.facial_transformation_matrixes[0]
+                rotation = nearest_rotation(matrix[:3, :3])
+                if neutral_rotation is None:
+                    neutral_rotation = rotation
+                relative = rotation @ neutral_rotation.T
+                if smoothed_rotation is not None and smoothing:
+                    relative = nearest_rotation(
+                        smoothing * smoothed_rotation + (1 - smoothing) * relative
+                    )
+                smoothed_rotation = relative
+                # Store axis times angle in radians, in MediaPipe's camera axes.
+                rotation_vector, _ = cv2.Rodrigues(relative)
+                head_rotations.append(rotation_vector.ravel().round(6).tolist())
     finally:
         video.release()
 
     if not any(frames):
         raise ValueError("No face was tracked. Try a well-lit, front-facing close-up.")
-    return {"version": 1, "fps": fps, "frames": frames}
+    return {"version": 1, "fps": fps, "frames": frames, "head_rotations": head_rotations}
 
 
 def main():

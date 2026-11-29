@@ -1,4 +1,4 @@
-"""Build a small original robot with editable facial shape keys."""
+"""Build a small original robot with editable facial shape keys and a head pivot."""
 
 import bpy
 from mathutils import Vector
@@ -48,8 +48,6 @@ def build():
 
     sphere("Housing", (0, 0, 1.53), (1.32, 0.86, 1.03), teal)
     sphere("Visor", (0, -0.63, 1.53), (1.09, 0.32, 0.78), dark)
-    sphere("Pedestal", (0, 0.06, 0.34), (0.78, 0.57, 0.28), teal)
-    sphere("Neck", (0, 0.05, 0.59), (0.37, 0.34, 0.25), dark)
     sphere("Antenna", (0.39, 0, 2.55), (0.055, 0.055, 0.24), dark)
     sphere("Antenna tip", (0.39, 0, 2.79), (0.13, 0.13, 0.13), orange)
 
@@ -77,6 +75,20 @@ def build():
     targets[mouth.name] = {name: name for name in (
         "jawOpen", "mouthPucker", "mouthSmileLeft", "mouthSmileRight"
     )}
+
+    head_parts = list(bpy.context.scene.objects)
+    head = bpy.data.objects.new("Head Pivot", None)
+    bpy.context.collection.objects.link(head)
+    head.location = (0, 0, 0.86)
+    head.empty_display_type = "SPHERE"
+    head.empty_display_size = 0.18
+    head.rotation_mode = "QUATERNION"
+    for part in head_parts:
+        part.parent = head
+        part.location -= head.location
+
+    sphere("Pedestal", (0, 0.06, 0.34), (0.78, 0.57, 0.28), teal)
+    sphere("Neck", (0, 0.05, 0.59), (0.37, 0.34, 0.25), dark)
 
     bpy.ops.mesh.primitive_plane_add(size=200)
     bpy.context.object.name = "Studio floor"
@@ -120,4 +132,4 @@ def build():
     bpy.ops.object.select_all(action="DESELECT")
     mouth.select_set(True)
     bpy.context.view_layer.objects.active = mouth
-    return targets
+    return targets, head
