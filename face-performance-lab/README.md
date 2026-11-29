@@ -33,14 +33,23 @@ curl -fL 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_l
   -o assets/face_landmarker.task
 ```
 
-Record a 5–10 second close-up with even light and one person in view. Start with a relaxed face, then try blinking, smiling, raising your eyebrows and opening your jaw. Use a constant-frame-rate MP4 and save it as `footage/take.mp4`. If your phone footage uses variable frame rate or OpenCV cannot open the file, export H.264 at a fixed frame rate in your editor, or use [FFmpeg](https://ffmpeg.org/download.html):
+### Run a take from your Pixel
+
+Install [FFmpeg](https://ffmpeg.org/download.html) and make sure `ffmpeg` is on your PATH. If you already use Homebrew, run `brew install ffmpeg`. Record a 5–10 second close-up in the regular Camera app at 1080p and 30 fps, with even light and one person in view. Start with a relaxed face, then try blinking, smiling, raising your eyebrows and opening your jaw. Copy the recording to your Mac. The following example assumes you saved it as `footage/first-take.mp4`.
 
 ```sh
-ffmpeg -i footage/phone.mov -an -vf fps=30 -c:v libx264 \
-  -pix_fmt yuv420p footage/take.mp4
+./.venv/bin/python run_take.py footage/first-take.mp4
+open output/first-take/performance.blend
 ```
 
+The command converts the recording to a temporary 30 fps MP4, tracks your expressions and bakes the robot's animation. It saves `capture.json` and `performance.blend` together under `output/first-take/`. The original clip stays intact, and you can use `--output-dir output/second-pass` to save another result. If Blender is installed outside the usual Applications folder, pass `--blender` with the path to its executable.
+
+### Run each step separately
+
+For manual control, start with a constant-frame-rate MP4 at `footage/take.mp4`. Run these commands from this folder with the virtual environment active.
+
 ```sh
+BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
 python capture.py footage/take.mp4 output/take.json
 "$BLENDER" --background --factory-startup --python-exit-code 1 \
   --python animate.py -- --capture output/take.json --output output/take.blend
@@ -65,7 +74,7 @@ Open a `.blend` that contains a character with relative facial shape keys alread
 }
 ```
 
-Save that as `mapping.json` and edit the object and shape key names to match your scene. Copy the channel names from `output/take.json` as needed. Multiple meshes can be mapped in the same file.
+Save that as `mapping.json` and edit the object and shape key names to match your scene. Copy the channel names from your capture JSON as needed. Multiple meshes can be mapped in the same file. If you used `run_take.py`, replace `output/take.json` below with the path to the `capture.json` it generated.
 
 ```sh
 "$BLENDER" --background --factory-startup --python-exit-code 1 \
