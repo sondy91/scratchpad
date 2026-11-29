@@ -4,6 +4,12 @@ Three interactive homepage studies in one Astro project. Use the switcher to com
 
 To try all three without installing Astro, download [preview.html](preview.html) and open it in a browser.
 
+| Concept | Desktop | Mobile |
+| --- | --- | --- |
+| HUD | [Screenshot](screenshots/HUD.png) | [Screenshot](screenshots/HUD-mobile.png) |
+| Glass | [Screenshot](screenshots/Glass.png) | [Screenshot](screenshots/Glass-mobile.png) |
+| CRT | [Screenshot](screenshots/CRT.png) | [Screenshot](screenshots/CRT-mobile.png) |
+
 ```sh
 npm ci
 npm run dev
