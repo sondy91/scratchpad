@@ -4,6 +4,8 @@ Three interactive homepage studies in one Astro project. Use the switcher to com
 
 To try all three without installing Astro, download [preview.html](preview.html) and open it in a browser.
 
+[Cutting Room and Platform Engineer concept studies](concept-studies/)
+
 | Concept | Desktop | Mobile |
 | --- | --- | --- |
 | HUD | [Screenshot](screenshots/HUD.png) | [Screenshot](screenshots/HUD-mobile.png) |
