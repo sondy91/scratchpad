@@ -1,0 +1,82 @@
+# Face Performance Lab
+
+Record a short facial performance and use it to animate a character in Blender. MediaPipe estimates expression weights from a single face in a video. Blender uses those weights to move **shape keys**, which are sculpted variations of a mesh, such as a closed eyelid or a smile. The resulting animation has editable keyframes.
+
+The starter rig is a small robot with blinks, brow raises, smiles, a pucker and a jaw-open pose. It demonstrates expression transfer. Head motion, eye gaze, audio and automatic rigging of a static model are outside this prototype.
+
+## Try the robot first
+
+Install [Blender 4.3 or newer](https://www.blender.org/download/). In Terminal, open this project folder and run these commands. To try the built-in performance, Blender is the only install you need.
+
+```sh
+BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
+"$BLENDER" --background --factory-startup --python-exit-code 1 \
+  --python animate.py -- --demo --output output/demo.blend
+open output/demo.blend
+```
+
+Press **Space** over the 3D viewport to play. Scrub to frame **22** for a surprised expression or **48** for a wink. Select the mouth or an eye and look under **Object Data Properties → Shape Keys** to see which controls move. The scene has a camera and studio lights for rendering.
+
+On Linux, use `blender` in place of `"$BLENDER"` and open the generated file from Blender.
+
+## Animate it with your own video
+
+Install [Python 3.12](https://www.python.org/downloads/macos/). The pinned [MediaPipe](https://pypi.org/project/mediapipe/0.10.21/#files) and [OpenCV](https://pypi.org/project/opencv-contrib-python/4.11.0.86/#files) wheels support Apple silicon and Intel Macs on macOS 13 or later. Use the Blender build supported by your version of macOS.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+mkdir -p assets footage
+curl -fL 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task' \
+  -o assets/face_landmarker.task
+```
+
+Record a 5–10 second close-up with even light and one person in view. Start with a relaxed face, then try blinking, smiling, raising your eyebrows and opening your jaw. Use a constant-frame-rate MP4 and save it as `footage/take.mp4`. If your phone footage uses variable frame rate or OpenCV cannot open the file, export H.264 at a fixed frame rate in your editor, or use [FFmpeg](https://ffmpeg.org/download.html):
+
+```sh
+ffmpeg -i footage/phone.mov -an -vf fps=30 -c:v libx264 \
+  -pix_fmt yuv420p footage/take.mp4
+```
+
+```sh
+python capture.py footage/take.mp4 output/take.json
+"$BLENDER" --background --factory-startup --python-exit-code 1 \
+  --python animate.py -- --capture output/take.json --output output/take.blend
+open output/take.blend
+```
+
+The capture command reports how many frames contained a tracked face. The animation starts neutral if the face appears late and holds the last tracked expression through gaps. Use `--smoothing 0` on `capture.py` to keep the raw scores or a higher value than the default `0.25` to reduce jitter. After installation and the model download, both steps run locally. Put footage and capture JSON in the ignored `footage/` and `output/` folders to keep them out of Git.
+
+## Apply the take to your own character
+
+Open a `.blend` that contains a character with relative facial shape keys already authored. The meshes you map must have unanimated, undriven shape keys. In a separate JSON file, map Blender object names to their shape key names and MediaPipe channel names. Here is a mapping for a mesh called `Character Head`.
+
+```json
+{
+  "Character Head": {
+    "Jaw Drop": "jawOpen",
+    "Smile.L": "mouthSmileLeft",
+    "Smile.R": "mouthSmileRight",
+    "Blink.L": "eyeBlinkLeft",
+    "Blink.R": "eyeBlinkRight"
+  }
+}
+```
+
+Save that as `mapping.json` and edit the object and shape key names to match your scene. Copy the channel names from `output/take.json` as needed. Multiple meshes can be mapped in the same file.
+
+```sh
+"$BLENDER" --background --factory-startup --python-exit-code 1 \
+  --python animate.py -- --capture output/take.json \
+  --rig "character.blend" --mapping mapping.json --output output/character-take.blend
+```
+
+The new scene uses the capture frame rate and has one keyframe per mapped channel per video frame. You can edit the curves in Blender's Graph Editor. If you have a plain mesh, [author relative shape keys](https://docs.blender.org/manual/en/5.3/animation/shape_keys/workflow.html) before mapping it.
+
+## Why this workflow
+
+- **MediaPipe Face Landmarker** estimates expression weights from ordinary video. Blender's relative shape keys make it possible to inspect how each expression moves the target model. [Google AI Edge Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker?tab=Python) · [MediaPipe package files](https://pypi.org/project/mediapipe/0.10.21/#files) · [Blender shape keys](https://docs.blender.org/manual/en/5.3/animation/shape_keys/workflow.html)
+- **NVIDIA Audio2Face-3D** generates facial animation from speech. Its local NVIDIA GPU requirements make the documented deployment a different fit from this Mac video workflow. [Audio2Face-3D documentation](https://docs.nvidia.com/nim/digital-human/a2f-3d/latest/) · [NVIDIA hardware requirements](https://docs.nvidia.com/ace/animation-pipeline/latest/includes/hardware-requirements-a2f-ag-ue.html)
+- **Unreal Engine MetaHuman Animator** has a mono-video capture workflow for MetaHumans, plus real-time mono-video input on macOS. Check Epic's hardware and per-feature requirements if you want to work in Unreal. [Mono-video capture](https://dev.epicgames.com/documentation/metahuman/metahuman-animation-from-mono-video-capture-in-unreal-engine) · [Hardware and platform requirements](https://dev.epicgames.com/documentation/metahuman/metahuman-hardware-requirements-in-unreal-engine)

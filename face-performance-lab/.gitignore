@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+assets/
+footage/
+output/
+.DS_Store
+*.blend*
+*.task
+*.mp4
+*.mov
