@@ -16,6 +16,8 @@ The **screening room** layout gives the selected project more space, using a hor
 
 [Title screen](platform-engineer-title.webp) · [First Shift gameplay concept](platform-engineer-first-shift.webp)
 
+[Cluster map, K9, and production plan](platform-engineer-production.md)
+
 **Start shift** opens a small 3D inspection playground. **View projects** takes visitors straight to The Cutting Room. On the map, application tiles lead to smaller levels. Inside an application, its resource graph becomes physical terrain. A Deployment is a junction, its Pods are rooms, and their hatches and pipes are shortcuts into diagnostic views. Use an original maintainer character, such as a boxy inspection bot with a hinged headlamp and oversized tool belt.
 
 ### First Shift
