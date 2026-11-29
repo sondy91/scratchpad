@@ -14,20 +14,20 @@ The **screening room** layout gives the selected project more space, using a hor
 
 ## Platform Engineer
 
-[Title screen](platform-engineer-title.webp) · [First Shift gameplay concept](platform-engineer-first-shift.webp)
+[Title screen](platform-engineer-title.webp) · [Early gameplay concept](platform-engineer-first-shift.webp)
 
-[Cluster map, K9, and production plan](platform-engineer-production.md)
+[Cloudworks map and character art direction](platform-engineer-art-direction.md) · [K9 and production plan](platform-engineer-production.md)
 
-**Start shift** opens a small 3D inspection playground. **View projects** takes visitors straight to The Cutting Room. On the map, application tiles lead to smaller levels. Inside an application, its resource graph becomes physical terrain. A Deployment is a junction, its Pods are rooms, and their hatches and pipes are shortcuts into diagnostic views. Use an original maintainer character, such as a boxy inspection bot with a hinged headlamp and oversized tool belt.
+**Start shift** opens a small 3D inspection playground. **View projects** takes visitors straight to The Cutting Room. On the map, application tiles lead to smaller levels. Inside an application, its resource graph becomes physical terrain. A Deployment is a junction, its Pods are rooms, and their hatches and pipes are shortcuts into diagnostic views. Choose between two human engineers. K9, a robot terrier, gives optional hints.
 
-### First Shift
+### Rollout Rumble at Pod Bay
 
 1. Start outside an application whose rollout has stalled. Follow its graph to the Deployment. For the first encounter the map shows only the Deployment and its two Pods, with ReplicaSet detail available for a later level.
 2. Pick between a green Pod that is serving traffic and a coral Pod with a very loud alarm. The coral Pod is running, but its status says **Not ready**. Enter its maintenance hatch.
 3. Inside, the logs show requests to `/readyz` returning 404. A startup message says the app exposes `/healthz`. Try restarting the Pod and watch the same error return, or fix the probe path in the simulated Git config.
 4. Apply the change and watch the visible rollout complete. The two Pods turn green, the request cubes spread across them, and the incident summary offers a short explanation. The room and traffic path make the fix visible.
 
-The graph is inspired by Argo CD, with a toy simulation of syncing desired and live state. Everything in First Shift can run from sample data in the browser. [Argo CD overview](https://argo-cd.readthedocs.io/en/stable/) · [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
+The graph is inspired by Argo CD, with a toy simulation of syncing desired and live state. Everything in Rollout Rumble can run from sample data in the browser. [Argo CD overview](https://argo-cd.readthedocs.io/en/stable/) · [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
 
 | Later mini-game | Player action |
 | --- | --- |

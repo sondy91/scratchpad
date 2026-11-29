@@ -1,10 +1,10 @@
 # Platform Engineer production plan
 
-[Cluster map concept](platform-engineer-cluster-map.webp) · [K9 and GitOps interaction storyboard](platform-engineer-k9-gitops.webp)
+[Cloudworks map and character art direction](platform-engineer-art-direction.md) · [K9 and GitOps interaction storyboard](platform-engineer-k9-gitops.webp)
 
 ## Three interactions
 
-- **Cluster Map.** Each destination represents one application. A node shows the app name, health, and sync state. Selecting First Shift zooms into a small resource graph with a Deployment and two Pod destinations. The map can show future destinations as landmarks while the first mission remains the only playable one. Use a fixed three-quarter camera. Keep movement on the outer map to deliberate node-to-node hops.
+- **Cloudworks.** Each destination represents one application. A node shows the app name, health, and sync state. Selecting Pod Bay zooms into a small resource graph with a Deployment and two Pod destinations. The map can show future destinations as landmarks while the first mission remains the only playable one. Use a fixed three-quarter camera. Keep movement on the outer map to deliberate node-to-node hops.
 - **K9, the guide.** An original robot terrier inspired by the log browsing in K9s. It follows at a distance, then offers a three-step hint when asked. Go to the noisy Pod, inspect the probe response, then compare the requested path with the path the startup log says is available. A short pointing animation and the same text in the HUD cover touch and keyboard. The dog can celebrate after the player solves the problem.
 - **Git Depot.** Outside the Pod, choose between restarting and preparing a config change. Inside the inspection panel, the evidence is `/readyz → 404` and `listening on /healthz`. The Git mailbox shows a one-line diff and a **Push fix** action. Deliver the commit cartridge to the mailbox, show **Pushed → Syncing → Healthy**, and route requests to the recovered Pod. The desired config changes on push. The live config changes during the simulated Argo CD sync. Restarting without changing the desired state reproduces the same symptom.
 
@@ -15,7 +15,7 @@ Everything in the mission runs against sample application state. A separate **Vi
 | Work | First usable pass |
 | --- | --- |
 | Environment models | One beveled platform base, a conduit kit with straight and elbow pieces, one Pod shell, a hatch, a CRT, and a Git mailbox. Reuse the Pod shell with different lights and materials. Assemble the larger map in Godot from those scenes. |
-| Characters | A small maintenance robot and K9. Model hard pieces in Blender with pivots placed where joints should bend. Keep editable Blender sources and export the models with their animation clips as GLB. |
+| Characters | Two human engineers share a humanoid rig and locomotion clips. K9’s hard parts use simple joint pivots. Keep editable Blender sources and export the models and animation clips as GLB. |
 | Authored animation | Start with player idle, run, jump and land, plus K9 idle, trot and point. A few readable poses matter more than smoothness early. Block out proportions at game camera distance, then polish the timing. |
 | Runtime animation | Godot blends locomotion clips and moves the characters. Use tweens or state changes for hatch movement, mailbox bounce, map transitions, signal pulses, and red-to-green lights. Pair color with status text or icons. |
 | Game logic | Godot owns input, collisions, camera, hints, and the simulated repo and cluster. Reuse one state machine to drive the node overlays, request paths, and mission completion. The 3D props can change without rewriting the incident. |
