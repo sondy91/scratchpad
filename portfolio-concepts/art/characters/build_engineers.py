@@ -1,10 +1,11 @@
-"""Build the two rigid-part engineers and export their in-place motion clips.
+"""Build the two engineers and export their in-place motion clips.
 
 From the Astro root: blender -b --factory-startup --python art/characters/build_engineers.py
 """
 
 import math
 from pathlib import Path
+import sys
 
 import bpy
 from mathutils import Vector
@@ -310,5 +311,10 @@ def build(name, angular, colors):
     )
 
 
-build('Faceted', True, ('915339', '272226', 'F6AF29', 'A697D7', '333953', 'D49325', 'FF7E2D', '241B24', 'FFF5E3'))
-build('Vinyl', False, ('B9754A', '302329', '289E94', 'F0DDBA', 'F0DDBA', '3B4B9B', 'FF7E2D', '281D26', 'FFF5E3'))
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from refine_faceted import main as build_faceted
+
+    build_faceted()
+    build('Vinyl', False, ('B9754A', '302329', '289E94', 'F0DDBA', 'F0DDBA', '3B4B9B', 'FF7E2D', '281D26', 'FFF5E3'))
