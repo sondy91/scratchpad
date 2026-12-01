@@ -16,6 +16,10 @@ Both engineers use the same jump, movement speed, and tools. In Blender, start t
 
 Six ways to style the same human field engineer. Each uses a large sculpted hair shape, color blocks for the uniform, chunky boots, and one orange shoulder radio. Either playable engineer can use the chosen direction. Snap-fit is the most direct blockout for a first model because its visible seams can double as joint pivots. Vinyl is a softer reference for the face and silhouette.
 
+[Compare all six running](run-cycles/all-six.gif) · [Snap-fit](run-cycles/01-snap-fit.gif) · [Vinyl](run-cycles/02-vinyl.gif) · [Faceted](run-cycles/03-faceted.gif) · [Clay](run-cycles/04-clay.gif) · [Enamel](run-cycles/05-enamel.gif) · [Paper](run-cycles/06-paper.gif)
+
+Each run loop uses eight illustrated poses at the same timing.
+
 ## Place names and missions
 
 | Map label | What it is |
