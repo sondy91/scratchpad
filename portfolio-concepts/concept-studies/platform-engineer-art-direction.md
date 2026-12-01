@@ -20,6 +20,8 @@ Six ways to style the same human field engineer. Each uses a large sculpted hair
 
 Each run loop uses eight illustrated poses at the same timing.
 
+[Faceted and Vinyl in the Blender and Three.js character lab](../art/characters/)
+
 ## Place names and missions
 
 | Map label | What it is |

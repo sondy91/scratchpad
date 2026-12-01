@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Character Lab | Platform Engineer</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="/">Platform Engineer</a>
+        <h1>Character lab</h1>
+        <p>Two engineers, one set of moves.</p>
+      </header>
+      <div class="lab">
+        <div class="toolbar">
+          <div class="clips" role="group" aria-label="Animation">
+            <button data-clip="Idle" aria-pressed="false" disabled>Idle</button>
+            <button data-clip="Walk" aria-pressed="false" disabled>Walk</button>
+            <button data-clip="Run" aria-pressed="false" disabled>Run</button>
+          </div>
+          <button class="reset" data-reset disabled>Reset view</button>
+        </div>
+        <div class="stage" data-stage aria-label="Faceted and Vinyl character comparison">
+          <p role="status" data-status>Loading both models…</p>
+        </div>
+        <div class="labels">
+          <div><h2>Faceted</h2><a href="/characters/faceted.glb" download>Download GLB</a></div>
+          <div><h2>Vinyl</h2><a href="/characters/vinyl.glb" download>Download GLB</a></div>
+        </div>
+        <p class="help">Drag to orbit · Scroll or pinch to zoom</p>
+      </div>
+    </main>
+    <script src="../character-lab.ts"></script>
+  </body>
+</html>
+<style is:global>
+  :root { font-family: system-ui, sans-serif; background: #171629; color: #f5f1ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 38px clamp(14px, 4vw, 44px); }
+  header { margin-bottom: 23px; }
+  header a { color: #c4b8f4; font-size: 14px; text-decoration: none; }
+  h1 { margin: 8px 0 2px; font-size: clamp(35px, 6vw, 66px); line-height: 1; letter-spacing: -.065em; }
+  header p { color: #cbc5dc; margin: 8px 0; }
+  .lab { overflow: hidden; border: 1px solid #5b5376; border-radius: 16px; background: #232039; }
+  .toolbar { display: flex; justify-content: space-between; gap: 8px; padding: 10px; }
+  .clips { display: flex; flex-wrap: wrap; gap: 5px; }
+  button { border: 1px solid #5b5376; background: #282442; color: #f5f1ff; font: inherit; font-size: 14px; cursor: pointer; padding: 8px 13px; border-radius: 7px; }
+  button:hover:not(:disabled) { border-color: #c9baff; }
+  button[aria-pressed="true"] { border-color: #e6d9ff; background: #e6d9ff; color: #261944; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #f8dc92; outline-offset: 3px; }
+  .stage { position: relative; height: clamp(250px, 53vh, 540px); isolation: isolate; overflow: hidden; background: radial-gradient(ellipse at 55% 35%, #f3ecff, #cecae6 72%); }
+  .stage canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .stage [role="status"] { z-index: 1; position: absolute; inset: 0; margin: 0; display: grid; place-items: center; padding: 12px; text-align: center; pointer-events: none; color: #372b55; }
+  .stage [role="status"]:empty { display: none; }
+  .labels { display: grid; grid-template-columns: repeat(2, 1fr); text-align: center; padding: 13px 0; }
+  .labels h2 { font-size: 18px; margin: 0 0 3px; color: #fff; }
+  .labels a { color: #d3c5fa; font-size: 13px; }
+  .help { color: #bbb3d1; font-size: 12px; text-align: center; padding: 0 9px; margin: 0 0 12px; }
+</style>

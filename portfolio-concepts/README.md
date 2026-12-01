@@ -6,6 +6,8 @@ To try all three without installing Astro, download [preview.html](preview.html)
 
 [Cutting Room and Platform Engineer concept studies](concept-studies/)
 
+[Blender and Three.js character lab](art/characters/)
+
 | Concept | Desktop | Mobile |
 | --- | --- | --- |
 | HUD | [Screenshot](screenshots/HUD.png) | [Screenshot](screenshots/HUD-mobile.png) |
