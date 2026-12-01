@@ -10,6 +10,12 @@ Milo and Tess are working names for two selectable human engineers. Milo has a t
 
 Both engineers use the same jump, movement speed, and tools. In Blender, start them from the same body proportions and a shared humanoid skeleton. Give each distinct heads, hair, clothes, and poses for the selection screen. Export both with matching scale, bone names, and a shared set of locomotion clips so the second character does not require a separate animation pass. Check both figures at the game's actual on-screen size.
 
+## Simplified character studies
+
+[Snap-fit, Vinyl, and Faceted](platform-engineer-simple-characters-1-3.webp) · [Clay, Enamel, and Paper](platform-engineer-simple-characters-4-6.webp)
+
+Six ways to style the same human field engineer. Each uses a large sculpted hair shape, color blocks for the uniform, chunky boots, and one orange shoulder radio. Either playable engineer can use the chosen direction. Snap-fit is the most direct blockout for a first model because its visible seams can double as joint pivots. Vinyl is a softer reference for the face and silhouette.
+
 ## Place names and missions
 
 | Map label | What it is |
