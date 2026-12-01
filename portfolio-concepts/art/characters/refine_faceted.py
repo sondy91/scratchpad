@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HIP_Z = 0.747
 WIDTH = 1.145
 HEAD_PIVOT_Z = 1.308
-HEAD_SCALE = 0.92
+HEAD_WIDTH = 0.83
+HEAD_SCALE = 1.015
+REAR_HEAD_DEPTH = 1.08
 PALETTE = {
     'skin': 'A1664E', 'hair': '302D35', 'shirt': '9D91C8',
     'vest': 'F0AC32', 'pocket': 'E6A12C', 'pants': '333654', 'boot': 'E5A332',
@@ -38,8 +40,8 @@ CUT_CORNERS = [
     (0.69, 1), (-0.69, 1), (-1, 0.62), (-1, -0.62),
 ]
 HEAD = [
-    (1.304, 0.186, 0.156, -0.014),
-    (1.370, 0.222, 0.195, -0.006),
+    (1.297, 0.175, 0.156, -0.014),
+    (1.344, 0.211, 0.190, -0.006),
     (1.495, 0.275, 0.224, -0.005),
     (1.645, 0.283, 0.224, 0.002),
     (1.728, 0.262, 0.200, 0.012),
@@ -95,8 +97,13 @@ class Character:
     def mesh(self, name, vertices, faces, color, weights):
         data = bpy.data.meshes.new(name)
         if weights == 'Head':
-            vertices = [(x, y, HEAD_PIVOT_Z + (z-HEAD_PIVOT_Z)*HEAD_SCALE) for x, y, z in vertices]
-        data.from_pydata([(x*WIDTH, y, z) for x, y, z in vertices], [], faces)
+            vertices = [
+                (x * HEAD_WIDTH, y * (REAR_HEAD_DEPTH if y > 0 else 1), HEAD_PIVOT_Z + (z - HEAD_PIVOT_Z) * HEAD_SCALE)
+                for x, y, z in vertices
+            ]
+        else:
+            vertices = [(x * WIDTH, y, z) for x, y, z in vertices]
+        data.from_pydata(vertices, [], faces)
         data.update()
         obj = bpy.data.objects.new(name, data)
         bpy.context.collection.objects.link(obj)
@@ -191,8 +198,8 @@ def head(character):
     character.rings('Neck', [(1.215, 0.112, 0.102, 0, 0.007), (1.357, 0.120, 0.108, 0, 0.010)], 'skin', 'Head')
 
     # The cap uses a single continuous, asymmetrical hairline around the brow, temples and back.
-    hairline = (1.514, 1.536, 1.734, 1.752, 1.750, 1.641, 1.546, 1.524, 1.516, 1.511, 1.515, 1.523)
-    vertices = [(u*(0.302 if z < 1.70 else 0.277), v*(0.245 if z < 1.70 else 0.225), z)
+    hairline = (1.530, 1.540, 1.734, 1.752, 1.750, 1.641, 1.548, 1.484, 1.426, 1.384, 1.427, 1.478)
+    vertices = [(u*(0.302 if z < 1.70 else 0.277), v*(0.219 if v > 0.6 else 0.245 if z < 1.70 else 0.225), z)
                 for (u,v), z in zip(PROFILE, hairline)]
     vertices += [(u*0.300, 0.019 + v*0.245, 1.789 + 0.029*u - 0.019*v) for u,v in PROFILE]
     vertices += [(u*0.254 + 0.016, 0.037 + v*0.208, 1.827 + 0.061*u - 0.033*v) for u,v in PROFILE]
@@ -201,8 +208,8 @@ def head(character):
 
     for sign in (-1, 1):
         character.rings(f'Ear {sign}', [
-            (1.414, 0.062, 0.062, sign*0.259, -0.020), (1.451, 0.079, 0.081, sign*0.269, -0.014),
-            (1.527, 0.080, 0.076, sign*0.267, -0.001), (1.574, 0.041, 0.047, sign*0.252, 0.006),
+            (1.414, 0.062, 0.057, sign*0.259, 0.038), (1.451, 0.079, 0.077, sign*0.269, 0.042),
+            (1.540, 0.080, 0.072, sign*0.267, 0.057), (1.584, 0.043, 0.042, sign*0.252, 0.061),
         ], 'skin', 'Head')
         eye_x = sign * 0.112
         eye_z = 1.592
