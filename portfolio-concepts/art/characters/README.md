@@ -6,7 +6,7 @@ Both Blender models include in-place Idle, Walk, and Run clips. The GIFs are cap
 
 | Design | Blender source | Browser asset | Geometry |
 | --- | --- | --- | --- |
-| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,970 triangles, 266 KiB |
+| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,864 triangles, 255 KiB |
 | Vinyl | [vinyl.blend](vinyl.blend) | [vinyl.glb](../../public/characters/vinyl.glb) | 9,904 triangles, 305 KiB |
 
 ## Matching Faceted to the artwork
@@ -31,9 +31,19 @@ Faceted's face is built from fixed surfaces. Vinyl still uses separate animated 
 
 The [landmark grid](faceted-landmark-grid.webp) registers the original three-quarter artwork and two Blender renders by crown and chin height. The guide rows are hand marked on the original image. Both Blender renders use the same camera and lighting. The camera angle of the illustration is approximate, so the grid is for visual alignment. The [front and profile comparison](faceted-feature-views.webp) checks volume and silhouette that are hidden in three-quarter view.
 
-The latest geometry uses thin six-sided ears, each with a planar outer face. The nose is one wedge with four exposed planes and a hidden face where it joins the head. The hair uses a single hairline loop, a crown loop, and two planar crown faces. This reduces the hair from 38 polygons to 15 in Blender. The eyes use shallow curved surfaces and an upper lid, with the brows beveled and the cheeks shaped as broad angular planes. The grid led to a lower ear, a raised hairline, and a steeper drop at the temple.
+The eyes now use one shallow mesh with a shared iris and white border. The iris is fuller, and the brows are wider. The swept cap keeps the two crown planes, with a narrow temple tab and more forehead exposed. The lower jaw uses a long diagonal face from cheek to chin. Removing an extra loop cleared the horizontal band below the smile. The nose still has four exposed planes and the ears still have a planar outer face.
+
+Compare the model with the artwork again after changing it. This round went through repeated renders at the same angles, which exposed the hairline and lower jaw geometry changes and an overlap between the old mouth and teeth surfaces. The final comparison still shows a stronger nose and cheek shadow in the original illustration.
 
 For further hand modeling, Blender can show an [orthographic image reference](https://docs.blender.org/manual/en/latest/modeling/empties.html) in the viewport. [Meshy's multi-view generation](https://docs.meshy.ai/en/webapp/image-to-3d) is another way to get an initial mesh to compare. It is an option for a future comparison mesh.
+
+## Repeat the visual check
+
+Run this from `portfolio-concepts/` with the Blender source open in background mode. It writes front, profile and three-quarter renders under the destination after `--`. Use the same command with a previous version of the Blender file to make a consistent pair.
+
+```sh
+blender -b art/characters/faceted.blend --python art/characters/render_faceted_review.py -- /tmp/faceted-review
+```
 
 ## Open and rebuild
 

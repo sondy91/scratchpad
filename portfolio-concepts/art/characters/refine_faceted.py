@@ -27,7 +27,7 @@ PALETTE = {
     'vest': 'F0AC32', 'pocket': 'E6A12C', 'pants': '333654', 'boot': 'E5A332',
     'sole': 'C38624', 'radio': 'FF8629', 'radio side': 'DD651E',
     'eye': 'FFF5E8', 'iris': '302319', 'mouth': '45251E',
-    'nose shade': '88513B', 'lid': '905742',
+    'nose shade': '88513B', 'lid': '905742', 'cheek shade': '995F48',
 }
 
 # Front edge starts at the left temple and sweeps around the back of the skull.
@@ -40,14 +40,14 @@ CUT_CORNERS = [
     (-0.69, -1), (0.69, -1), (1, -0.62), (1, 0.62),
     (0.69, 1), (-0.69, 1), (-1, 0.62), (-1, -0.62),
 ]
+# Height, half width, half depth, center offset, cheek corner width and depth.
 HEAD = [
-    (1.297, 0.204, 0.186, -0.010),
-    (1.344, 0.229, 0.206, -0.006),
-    (1.495, 0.275, 0.224, -0.005),
-    (1.645, 0.283, 0.224, 0.002),
-    (1.760, 0.258, 0.200, 0.010),
-    (1.785, 0.228, 0.180, 0.017),
-    (1.803, 0.166, 0.140, 0.033),
+    (1.297, 0.208, 0.198, -0.009, 0.24, -0.96),
+    (1.495, 0.274, 0.221, 0.004, 0.67, -0.91),
+    (1.645, 0.283, 0.220, 0.013, 0.56, -0.96),
+    (1.760, 0.258, 0.200, 0.010, 0.51, -0.97),
+    (1.785, 0.228, 0.180, 0.017, 0.51, -0.97),
+    (1.803, 0.166, 0.140, 0.033, 0.51, -0.97),
 ]
 
 PIVOTS = {
@@ -193,14 +193,18 @@ def interpolate(z, sections, field):
     return sections[-1][field]
 
 
+def head_outline(corner_x, corner_y):
+    return [(math.copysign(corner_x, u), corner_y) if abs(u) == .51 else (u, v) for u, v in PROFILE]
+
+
 def front(x, z):
-    width, depth, center = (interpolate(z, HEAD, index) for index in (1, 2, 3))
+    width, depth, center, corner_x, corner_y = (interpolate(z, HEAD, index) for index in (1, 2, 3, 4, 5))
     u = x / width
-    edge = sorted(PROFILE[:7])
+    edge = head_outline(corner_x, corner_y)[:7]
     for (left, a), (right, b) in zip(edge, edge[1:]):
         if u <= right:
-            mix = max(0, (u-left)/(right-left))
-            return center + depth * (a*(1-mix) + b*mix)
+            mix = max(0, (u - left) / (right - left))
+            return center + depth * (a * (1 - mix) + b * mix)
     return center + depth * edge[-1][1]
 
 
@@ -227,7 +231,7 @@ def ear(character, sign):
 
 
 def eye_and_brow(character, sign):
-    cx, cz = sign*.112, 1.597
+    cx, cz = sign*.122, 1.597
     width, height, tilt = .056, .044, sign*.0025
 
     def globe(x,z):
@@ -235,10 +239,20 @@ def eye_and_brow(character, sign):
         v = (z-cz-tilt*u)/height
         return front(x,z)-.007-.013*max(0,1-u*u-v*v)
 
-    character.face_patch(f'Eye white {sign}', ellipse(cx, cz, width, height, tilt), 'eye', 0, globe)
-    pupil = cx+.014
-    character.face_patch(f'Iris {sign}', ellipse(pupil, cz-.0005, .0305, .040), 'iris', .0032, globe)
-    character.face_patch(f'Eye shine {sign}', ellipse(pupil-.012, cz+.020, .0075, .010), 'eye', .0045, globe)
+    # The iris and white share a surface and border. This keeps the white
+    # crescent stable even when a viewer looks across the face plane.
+    outer = ellipse(cx, cz, width, height, tilt)
+    pupil = cx + .013
+    iris = ellipse(pupil, cz - .0005, .038, .040)
+    count = len(outer)
+    vertices = [(x, globe(x, z), z) for x, z in [*outer, *iris, (pupil, cz)]]
+    faces = [(i, (i+1)%count, count+(i+1)%count, count+i) for i in range(count)]
+    faces.extend((count+i, count+(i+1)%count, count*2) for i in range(count))
+    eye = character.mesh(f'Inset eye {sign}', vertices, faces, 'eye', 'Head')
+    eye.data.materials.append(character.materials['iris'])
+    for face in list(eye.data.polygons)[count:]:
+        face.material_index = 1
+    character.face_patch(f'Eye shine {sign}', ellipse(pupil-.013, cz+.021, .0068, .0083), 'eye', .005, globe)
 
     # A thin upper lid follows the top of the globe and buries it into the face plane.
     angles = [(.13+i*.123)*math.pi for i in range(7)]
@@ -250,8 +264,8 @@ def eye_and_brow(character, sign):
     character.mesh(f'Upper lid {sign}', lid, faces, 'lid', 'Head')
 
     # Chamfered outer corners keep the eyebrow broad without a bulky block.
-    xz = [(sign*.057,1.666),(sign*.169,1.680),(sign*.182,1.689),
-          (sign*.173,1.715),(sign*.160,1.719),(sign*.054,1.700)]
+    xz = [(sign*.035,1.665),(sign*.190,1.676),(sign*.204,1.688),
+          (sign*.195,1.720),(sign*.180,1.724),(sign*.033,1.704)]
     if sign < 0:
         xz = list(reversed(xz))
     mx = sum(x for x,_ in xz)/len(xz)
@@ -283,7 +297,7 @@ def nose(character):
 
 HAIR_CROWN = [
     (-.291,-.054),(-.244,-.157),(-.163,-.206),(-.009,-.223),
-    (.157,-.232),(.237,-.170),(.287,-.050),(.279,.104),
+    (.136,-.215),(.178,-.135),(.264,-.037),(.279,.104),
     (.182,.216),(.002,.251),(-.173,.212),(-.275,.117),
 ]
 
@@ -299,30 +313,38 @@ def crown_height(x, y):
 
 def hair(character):
     # One perimeter for the hairline, one for the crown, two broad crown planes.
-    hairline = (1.530,1.548,1.766,1.794,1.784,1.668,1.548,1.484,1.426,1.384,1.427,1.478)
     base = [
-        (u*(.302 if z < 1.7 else .277), v*(.219 if v > .6 else .245 if z < 1.7 else .225), z)
-        for (u,v),z in zip(PROFILE,hairline)
+        (-.296, -.019, 1.551), (-.298, -.091, 1.552), (-.253, -.133, 1.798),
+        (-.018, -.222, 1.761), (.145, -.222, 1.773), (.238, -.155, 1.720),
+        (.293, -.052, 1.563), (.290, .108, 1.484), (.187, .177, 1.426),
+        (.000, .214, 1.384), (-.187, .177, 1.427), (-.290, .108, 1.514),
     ]
     top = [(x, y, crown_height(x, y)) for x, y in HAIR_CROWN]
     n=len(base)
     faces=[tuple(reversed(range(n)))]
     faces.extend((i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n))
     faces += [tuple(n+i for i in (2,3,4,5,6,7,8)), tuple(n+i for i in (8,9,10,11,0,1,2))]
-    character.mesh('Simple swept hair', [*base,*top],faces,'hair','Head')
+    # One notch traces the corner where the thin temple tab meets the forehead.
+    temple = (-.299, -.090, 1.704)
+    faces[0] = tuple(reversed([0, 1, 2*n, *range(2, n)]))
+    faces[2] = (1, 2*n, 2, n+2, n+1)
+    character.mesh('Simple swept hair', [*base, *top, temple], faces, 'hair', 'Head')
 
 
 def head(character):
     # Lift the outer jaw corners and cut a diagonal cheek plane below the temple.
     # The inner face profile stays unchanged so the eyes and bridge fit its surface.
-    cheek = [0, .018, .038, .008, 0, 0, 0]
+    cheek = [0, .038, .008, 0, 0, 0]
     vertices = [
         (u*w, center+v*d, z+cheek[i]*max(0, (abs(u)-.70)/.30))
-        for i, (z,w,d,center) in enumerate(HEAD) for u,v in PROFILE
+        for i, (z,w,d,center,corner_x,corner_y) in enumerate(HEAD) for u,v in head_outline(corner_x, corner_y)
     ]
     # Keep the hidden upper scalp below the tilted crown on both sides.
     vertices = [(x,y,min(z,crown_height(x,y)-.013) if z>1.742 else z) for x,y,z in vertices]
-    character.mesh('Face planes', vertices, ring_faces(len(HEAD), len(PROFILE)), 'skin', 'Head')
+    face = character.mesh('Face planes', vertices, ring_faces(len(HEAD), len(PROFILE)), 'skin', 'Head')
+    face.data.materials.append(character.materials['cheek shade'])
+    for side in (0, 1, 4, 5):
+        face.data.polygons[1 + side].material_index = 1
     character.rings('Neck', [(1.215, 0.112, 0.102, 0, 0.007), (1.357, 0.120, 0.108, 0, 0.010)], 'skin', 'Head')
 
     hair(character)
@@ -332,12 +354,44 @@ def head(character):
         eye_and_brow(character, sign)
     nose(character)
 
-    outline = [(-.095,1.460),(-.047,1.447),(0.004,1.438),(0.057,1.442),(0.096,1.458),
-               (0.073,1.427),(0.027,1.413),(-0.028,1.417),(-0.073,1.435)]
-    teeth = [(-.080,1.453),(-.042,1.443),(.004,1.433),(.052,1.437),(.081,1.449),
-             (.064,1.430),(.024,1.420),(-.025,1.424),(-.062,1.437)]
-    character.face_patch('Smile', [(x,z+.014) for x,z in outline], 'mouth', .008)
-    character.face_patch('Teeth', [(x,z+.014) for x,z in teeth], 'eye', .012)
+    smile(character)
+
+
+def smile(character):
+    # Mouth and teeth are adjacent material bands on one curved surface.
+    half_width = .099
+    steps = 16
+    vertices = [(-half_width, front(-half_width, 1.474)-.010, 1.474)]
+    for i in range(1, steps):
+        u = 2*i/steps - 1
+        x = half_width*u
+        arch = max(0, 1-u*u)**.65
+        top = 1.474 - .023*arch
+        for depth in (0, .004, .023, .029):
+            z = top - depth*arch
+            vertices.append((x, front(x,z)-.011, z))
+    vertices.append((half_width, front(half_width, 1.474)-.010, 1.474))
+
+    faces = []
+    colors = []
+    for row in range(3):
+        faces.append((0, 2+row, 1+row))
+        colors.append(int(row==1))
+    for i in range(steps-2):
+        left = 1 + i*4
+        right = left + 4
+        for row in range(3):
+            faces.append((left+row, left+row+1, right+row+1, right+row))
+            colors.append(int(row==1))
+    last = len(vertices) - 1
+    for row in range(3):
+        faces.append((last-4+row, last-3+row, last))
+        colors.append(int(row==1))
+
+    obj = character.mesh('Smile and teeth', vertices, faces, 'mouth', 'Head')
+    obj.data.materials.append(character.materials['eye'])
+    for face, color in zip(obj.data.polygons, colors):
+        face.material_index = color
 
 
 def vest_panel(character, sign):
