@@ -27,7 +27,8 @@ PALETTE = {
     'vest': 'F0AC32', 'pocket': 'E6A12C', 'pants': '333654', 'boot': 'E5A332',
     'sole': 'C38624', 'radio': 'FF8629', 'radio side': 'DD651E',
     'eye': 'FFF5E8', 'iris': '302319', 'mouth': '45251E',
-    'nose shade': '88513B', 'lid': '905742', 'cheek shade': '995F48',
+    'nose shade': '784432', 'bridge shade': '975C45', 'bridge light': 'AC6E52',
+    'lid': '905742', 'cheek shade': '8A4D36',
 }
 
 # Front edge starts at the left temple and sweeps around the back of the skull.
@@ -193,14 +194,24 @@ def interpolate(z, sections, field):
     return sections[-1][field]
 
 
-def head_outline(corner_x, corner_y):
-    return [(math.copysign(corner_x, u), corner_y) if abs(u) == .51 else (u, v) for u, v in PROFILE]
+def head_outline(corner_x, corner_y, z):
+    # The outer cheek line sweeps across the jaw as it approaches the chin.
+    lower_jaw = max(0, min(1, (1.495 - z) / (1.495 - HEAD[0][0])))
+    outline = []
+    for u, v in PROFILE:
+        if abs(u) == .51:
+            outline.append((math.copysign(corner_x, u), corner_y))
+        elif abs(u) == .83:
+            outline.append((math.copysign(.83 - .12 * lower_jaw, u), v - .19 * lower_jaw))
+        else:
+            outline.append((u, v))
+    return outline
 
 
 def front(x, z):
     width, depth, center, corner_x, corner_y = (interpolate(z, HEAD, index) for index in (1, 2, 3, 4, 5))
     u = x / width
-    edge = head_outline(corner_x, corner_y)[:7]
+    edge = head_outline(corner_x, corner_y, z)[:7]
     for (left, a), (right, b) in zip(edge, edge[1:]):
         if u <= right:
             mix = max(0, (u - left) / (right - left))
@@ -280,18 +291,23 @@ def eye_and_brow(character, sign):
 
 def nose(character):
     # A wedge with four exposed planes: bridge, both sides, and underside.
-    top_z, base_z = 1.685, 1.510
+    top_z, base_z = 1.686, 1.489
     vertices = [
         (-.010, front(-.010,top_z)+.005, top_z),
         (.010, front(.010,top_z)+.005, top_z),
-        (-.039, -.2865, 1.526), (.041, -.2865, 1.526),
-        (-.047, front(-.047,base_z)+.006, base_z),
-        (.047, front(.047,base_z)+.006, base_z),
+        (-.039, -.305, 1.518), (.041, -.305, 1.518),
+        (-.043, front(-.043,base_z)+.005, base_z),
+        (.043, front(.043,base_z)+.005, base_z),
     ]
     faces = [(0,2,3,1),(2,0,4),(1,3,5),(3,2,4,5),(4,0,1,5)]
     obj = character.mesh('Four-plane nose', vertices, faces, 'skin', 'Head')
     obj.data.materials.append(character.materials['nose shade'])
+    obj.data.materials.append(character.materials['bridge shade'])
+    obj.data.materials.append(character.materials['bridge light'])
+    obj.data.polygons[0].material_index = 3
     obj.data.polygons[3].material_index = 1
+    for side in (1, 2):
+        obj.data.polygons[side].material_index = 2
 
 
 
@@ -334,16 +350,16 @@ def hair(character):
 def head(character):
     # Lift the outer jaw corners and cut a diagonal cheek plane below the temple.
     # The inner face profile stays unchanged so the eyes and bridge fit its surface.
-    cheek = [0, .038, .008, 0, 0, 0]
+    cheek = [0, -.060, .008, 0, 0, 0]
     vertices = [
         (u*w, center+v*d, z+cheek[i]*max(0, (abs(u)-.70)/.30))
-        for i, (z,w,d,center,corner_x,corner_y) in enumerate(HEAD) for u,v in head_outline(corner_x, corner_y)
+        for i, (z,w,d,center,corner_x,corner_y) in enumerate(HEAD) for u,v in head_outline(corner_x, corner_y, z)
     ]
     # Keep the hidden upper scalp below the tilted crown on both sides.
     vertices = [(x,y,min(z,crown_height(x,y)-.013) if z>1.742 else z) for x,y,z in vertices]
     face = character.mesh('Face planes', vertices, ring_faces(len(HEAD), len(PROFILE)), 'skin', 'Head')
     face.data.materials.append(character.materials['cheek shade'])
-    for side in (0, 1, 4, 5):
+    for side in (0, 5):
         face.data.polygons[1 + side].material_index = 1
     character.rings('Neck', [(1.215, 0.112, 0.102, 0, 0.007), (1.357, 0.120, 0.108, 0, 0.010)], 'skin', 'Head')
 

@@ -6,7 +6,7 @@ Both Blender models include in-place Idle, Walk, and Run clips. The GIFs are cap
 
 | Design | Blender source | Browser asset | Geometry |
 | --- | --- | --- | --- |
-| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,864 triangles, 255 KiB |
+| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,864 triangles, 257 KiB |
 | Vinyl | [vinyl.blend](vinyl.blend) | [vinyl.glb](../../public/characters/vinyl.glb) | 9,904 triangles, 305 KiB |
 
 ## Matching Faceted to the artwork
@@ -33,7 +33,7 @@ The [landmark grid](faceted-landmark-grid.webp) registers the original three-qua
 
 The eyes now use one shallow mesh with a shared iris and white border. The iris is fuller, and the brows are wider. The swept cap keeps the two crown planes, with a narrow temple tab and more forehead exposed. The lower jaw uses a long diagonal face from cheek to chin. Removing an extra loop cleared the horizontal band below the smile. The nose still has four exposed planes and the ears still have a planar outer face.
 
-Compare the model with the artwork again after changing it. This round went through repeated renders at the same angles, which exposed the hairline and lower jaw geometry changes and an overlap between the old mouth and teeth surfaces. The final comparison still shows a stronger nose and cheek shadow in the original illustration.
+Compare the model with the artwork again after changing it. This round went through repeated renders at the same angles, which exposed the hairline and lower jaw geometry changes and an overlap between the old mouth and teeth surfaces. A follow-up pass extended the four-plane nose tip by 0.0185 Blender units and lowered its underside. The near cheek now reads as one broad diagonal facet. Both changes were checked in front and profile as well as against the original three-quarter pose. The illustration still has softer shadows along the face and a slightly broader, less upright jaw at that angle.
 
 For further hand modeling, Blender can show an [orthographic image reference](https://docs.blender.org/manual/en/latest/modeling/empties.html) in the viewport. [Meshy's multi-view generation](https://docs.meshy.ai/en/webapp/image-to-3d) is another way to get an initial mesh to compare. It is an option for a future comparison mesh.
 
