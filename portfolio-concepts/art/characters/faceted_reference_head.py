@@ -20,9 +20,10 @@ def point(x, y, side):
     return ((x - CENTER_X) * PIXEL, (side - 610) * PIXEL, CHIN + (CHIN_Y - y) * PIXEL)
 
 
-def front_depth(z):
-    # The chin projects slightly beyond the forehead in the side view.
-    return -0.185 + (z - CHIN) * 0.052
+def front_depth(z, x=0):
+    # Two broad facial planes turn toward the temples. This preserves the front
+    # trace while giving the features a surface visible from oblique views.
+    return -0.185 + (z - CHIN) * 0.052 + abs(x) * 0.45
 
 
 def create(character, name, vertices, faces, material, secondary=None):
@@ -88,33 +89,34 @@ def face(character):
     for row, (y, corner, outside, front, side, rear) in enumerate(sections):
         for index, (x, depth) in enumerate(
             [
-                (-corner, front),
-                (corner, front),
+                (-corner, front + corner * 0.45),
+                (0, front),
+                (corner, front + corner * 0.45),
                 (outside, side),
                 (outside * 0.74, rear),
                 (-outside * 0.74, rear),
                 (-outside, side),
             ]
         ):
-            jaw_y = (602, 602, 577, 562, 562, 577)[index] if row == 0 else y
+            jaw_y = (602, 602, 602, 577, 562, 562, 577)[index] if row == 0 else y
             vertices.append(point(CENTER_X + x, jaw_y, depth))
-    faces = [(5, 4, 3, 2, 1, 0)]
+    faces = [tuple(reversed(range(7)))]
     for row in range(len(sections) - 1):
-        for i in range(6):
+        for i in range(7):
             faces.append(
                 (
-                    row * 6 + i,
-                    row * 6 + (i + 1) % 6,
-                    (row + 1) * 6 + (i + 1) % 6,
-                    (row + 1) * 6 + i,
+                    row * 7 + i,
+                    row * 7 + (i + 1) % 7,
+                    (row + 1) * 7 + (i + 1) % 7,
+                    (row + 1) * 7 + i,
                 )
             )
-    faces.append(tuple(range(18, 24)))
+    faces.append(tuple(range(21, 28)))
     obj = create(
         character, "Reference face planes", vertices, faces, "skin", ("cheek shade",)
     )
     # Warm dark jaw side, kept as one broad surface.
-    for i in (2, 6):
+    for i in (3, 7):
         obj.data.polygons[i].material_index = 1
     # Add a neck which meets the head and the existing collar.
     vertices = [
@@ -199,14 +201,14 @@ def eye(character, sheet_x, sign):
     cx = (sheet_x - CENTER_X) * PIXEL
     cz = CHIN + (602 - 390) * PIXEL
     rx, rz = 30 * PIXEL, 31 * PIXEL
-    pupil_x = cx - sign * 12 * PIXEL
+    pupil_x = cx - sign * 10.5 * PIXEL
     eye_surface = (
-        lambda x, z: front_depth(z)
+        lambda x, z: front_depth(z, x)
         - 0.004
-        - 0.016 * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2))
+        - 0.006 * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2))
     )
     outer = ellipse(cx, cz, rx, rz)
-    inner = ellipse(pupil_x, cz, 20 * PIXEL, 28 * PIXEL)
+    inner = ellipse(pupil_x, cz, 18 * PIXEL, 27 * PIXEL)
     # A matched ring avoids the stitching artifacts from overlaid iris decals.
     vertices = [(x, eye_surface(x, z), z) for x, z in outer + inner + [(pupil_x, cz)]]
     n = len(outer)
@@ -221,7 +223,7 @@ def eye(character, sheet_x, sign):
     patch(
         character,
         f"Reference eye highlight {sign}",
-        [ellipse(pupil_x - 10 * PIXEL, cz + 16 * PIXEL, 5.2 * PIXEL, 6.5 * PIXEL)],
+        [ellipse(pupil_x - 7 * PIXEL, cz + 18 * PIXEL, 3.2 * PIXEL, 4.2 * PIXEL)],
         lambda x, z: eye_surface(x, z) - 0.0015,
         ["eye"],
     )
@@ -237,7 +239,7 @@ def eye(character, sheet_x, sign):
     midz = sum(z for x, z in contour) / 4
     inset = [(midx + (x - midx) * 0.95, midz + (z - midz) * 0.86) for x, z in contour]
     vertices = [
-        (x, front_depth(z) - d, z)
+        (x, front_depth(z, x) - d, z)
         for poly, d in ((contour, 0.004), (inset, 0.016))
         for x, z in poly
     ]
@@ -281,7 +283,7 @@ def smile(character):
         arch = max(0, 1 - u * u) ** 0.65
         for border in (0, 3, 19, 23):
             z = top - border * PIXEL * arch
-            vertices.append((x, front_depth(z) - 0.006 - 0.008 * arch, z))
+            vertices.append((x, front_depth(z, x) - 0.006 - 0.004 * arch, z))
     faces = []
     colors = []
     for i in range(steps):
@@ -321,16 +323,10 @@ def hair(character):
         (94, 284, 812),  # 20 rear widest left
     ]
     vertices = [point(*v) for v in raw]
-    # Four front contour points are projected onto one plane through the crest.
-    a, b, c = (Vector(vertices[index]) for index in (2, 4, 9))
-    normal = (b - a).cross(c - a)
-    for index in (3,):
-        x, _, z = vertices[index]
-        y = a.y - (normal.x * (x - a.x) + normal.z * (z - a.z)) / normal.y
-        vertices[index] = (x, y, z)
     faces = [
         (0, 1, 2, 10, 11, 12),  # large near side plane including narrow temple
-        (2, 3, 4, 9),  # broad forehead sweep
+        (2, 3, 9),  # broad sweep, with a shallow ridge at the dip
+        (3, 4, 9),
         (2, 9, 10),  # upper wedge triangle
         (4, 5, 6, 7, 8, 9),
         (10, 9, 18, 19),  # top crown plane
@@ -341,12 +337,19 @@ def hair(character):
         (13, 16, 15, 14),
         (12, 11, 20, 13, 14),
         (7, 6, 15, 16, 17),
-        (0, 12, 14, 15, 6, 5, 4, 3, 2, 1),
     ]
+    # Close the cap above the forehead. A single nonplanar polygon here can be
+    # triangulated through the forehead and appear as hanging dark fragments.
+    inside = len(vertices)
+    vertices.append(point(CENTER_X, 238, 610))
+    boundary = (0, 12, 14, 15, 6, 5, 4, 3, 2, 1)
+    faces.extend(
+        (a, boundary[(i + 1) % len(boundary)], inside) for i, a in enumerate(boundary)
+    )
     obj = create(character, "Reference swept hair", vertices, faces, "hair")
     # Deliberate broad color planes match the graphic lighting of the illustration.
     obj.data.materials.append(character.materials["hair top"])
-    for index in (4, 5):
+    for index in (3, 5, 6):
         obj.data.polygons[index].material_index = 1
 
 

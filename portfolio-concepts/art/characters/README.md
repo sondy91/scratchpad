@@ -1,23 +1,25 @@
 # Platform Engineer character lab
 
-[Reference and Blender in four views](faceted-traced-turnaround.webp) · [Front and profile with guides](faceted-landmark-grid.webp) · [Walk](browser-walk.gif) · [Run](browser-run.gif) · [Three.js screenshot](character-lab.webp)
+[Reference and Blender in four views](faceted-traced-turnaround.webp) · [Latest before/after](faceted-polish-comparison.webp) · [Front and profile with guides](faceted-landmark-grid.webp) · [Walk](browser-walk.gif) · [Run](browser-run.gif) · [Three.js screenshot](character-lab.webp)
 
 Both Blender files include in-place Idle, Walk, and Run clips. The GIFs capture the exported GLBs playing in Three.js.
 
 | Design | Blender source | Browser asset | Geometry |
 | --- | --- | --- | --- |
-| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,798 triangles, 242 KiB |
+| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,808 triangles, 244 KiB |
 | Vinyl | [vinyl.blend](vinyl.blend) | [vinyl.glb](../../public/characters/vinyl.glb) | 9,904 triangles, 305 KiB |
 
 ## Faceted reference fit
 
 The current head is built from the [front and profile reference sheet](faceted-reference-head.webp). Its traced positions are in [faceted_reference_head.py](faceted_reference_head.py). The front trace uses x=235 as the center and y=602 as the chin. The side trace uses x=610 as the depth origin. Each source pixel corresponds to 0.00136 Blender units.
 
-The new geometry has a broad, flat chin, a jaw that rises toward the ears, wider forward-facing ear plates, and a wedge-shaped swept cap. The eye whites and irises share a border, and the pupils converge slightly toward the center as they do in the front reference. The face uses fixed surfaces and the body uses the existing 13-bone armature.
+The geometry has a broad, flat chin, a jaw that rises toward the ears, forward-facing ear plates, and a wedge-shaped swept cap. Two broad facial planes now turn toward the temples, preserving the front outline while giving the eyes and smile a readable profile. Eye depth is reduced from 0.016 to 0.006 units, the irises sit within the white outlines, and the highlights are smaller. The eye whites and irises share a border. The face uses fixed surfaces and the body uses the existing 13-bone armature.
 
-The [four-view comparison](faceted-traced-turnaround.webp) puts the supplied reference above actual Blender renders. Both rows use the same pixel scale and landmark alignment. The renderer writes front, left, back, right, and three-quarter views. Comparing the rear view exposed an overlap in the first hair shell, which was repaired before export.
+The latest pass separates the swept hair into broad triangles and closes its underside with explicit triangles above the forehead. This prevents the underside polygon from being triangulated across the face. The orange radio is smaller, lower, closer to the collar, and tilted in the front view to follow the reference.
 
-The source illustration has its own lighting and small differences between views. The trace sets geometry and feature placement. Surface highlights, ear bevels, and how the eye looks from a pure side view remain useful points to compare. The Blender models and browser exports contain actual geometry.
+The [four-view comparison](faceted-traced-turnaround.webp) puts the supplied reference above actual Blender renders. Both rows use the same pixel scale and landmark alignment. The renderer writes front, left, back, right, and three-quarter views. Left and right are true 90° profiles. The [latest before/after](faceted-polish-comparison.webp) uses identical cameras and lighting for both versions.
+
+The source illustration has its own lighting and differences between views. The trace sets geometry and feature placement. The side hairline, ear bevels, and cheek shading still differ from the illustration. The Blender models and browser exports contain actual geometry. The head, hair and ear meshes were checked for open edges and zero-area faces; the exported GLB retains 13 joints and all three clips. The browser check covers clip playback, orbit/reset, and mobile reduced motion.
 
 The older [three-quarter concept](../../concept-studies/platform-engineer-simple-characters-1-3.webp), [A-pose sheet](faceted-reference-turnaround.webp), [early proportion comparison](faceted-head-comparison.webp), and [first full-body comparison](faceted-comparison.webp) remain available.
 
@@ -57,3 +59,5 @@ python3 art/characters/compare_faceted_views.py /tmp/faceted-review
 ```
 
 The comparison script reads the checked-in reference and generated renders. It uses a fixed projection, so errors stay visible instead of being hidden by rescaling each view independently.
+
+To include a before/after sheet, keep the earlier studio renders and pass `--before /tmp/faceted-before` to the comparison command.

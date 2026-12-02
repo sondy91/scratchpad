@@ -94,13 +94,53 @@ def board(render_directory, views, destination, grid=False):
     sheet.save(destination, quality=93)
 
 
+def progress_board(before, after, destination):
+    """Keep reference, previous model and revised model at the same projection."""
+    size, margin, row_height = 480, 108, 495
+    sheet = Image.new("RGB", (margin + size * 3 + 12, 1057), "#e9e6ec")
+    pen = ImageDraw.Draw(sheet)
+    for column, label in enumerate(
+        ("Reference", "Previous Blender", "Updated Blender")
+    ):
+        pen.text(
+            (margin + size * (column + 0.5), 25),
+            label,
+            font=typeface(21),
+            fill="#292735",
+            anchor="mm",
+        )
+    with Image.open(REFERENCE) as source:
+        for row, (name, label, center, limits) in enumerate(VIEWS[:2]):
+            y = 49 + row * row_height
+            pen.text(
+                (margin / 2, y + size / 2),
+                label if row == 0 else "Left (90°)",
+                font=typeface(16),
+                fill="#292735",
+                anchor="mm",
+            )
+            target = reference_view(source.convert("RGBA"), center, limits, size)
+            sheet.paste(composite(target, size), (margin, y))
+            for column, directory in enumerate((before, after), start=1):
+                with Image.open(directory / f"{name}.png") as render:
+                    sheet.paste(composite(render, size), (margin + size * column, y))
+    sheet.save(destination, quality=93)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("renders", type=Path)
+    parser.add_argument(
+        "--before", type=Path, help="Earlier renders from the same studio"
+    )
     args = parser.parse_args()
     board(args.renders, VIEWS, ROOT / "faceted-traced-turnaround.webp")
     board(args.renders, VIEWS[:2], ROOT / "faceted-landmark-grid.webp", grid=True)
     board(args.renders, VIEWS[:2], ROOT / "faceted-feature-views.webp")
+    if args.before:
+        progress_board(
+            args.before, args.renders, ROOT / "faceted-polish-comparison.webp"
+        )
 
 
 if __name__ == "__main__":

@@ -170,7 +170,9 @@ class Character:
             name, vertices, ring_faces(len(rows), len(profile)), color, weights
         )
 
-    def block(self, name, point, size, color, bone, bevel=0.008, angle=0.0):
+    def block(
+        self, name, point, size, color, bone, bevel=0.008, angle=0.0, *, roll=0.0
+    ):
         bpy.ops.mesh.primitive_cube_add()
         obj = bpy.context.object
         obj.name = name
@@ -182,7 +184,7 @@ class Character:
             modifier.segments = 1
             bpy.ops.object.modifier_apply(modifier=modifier.name)
         obj.location = point
-        obj.rotation_euler.z = angle
+        obj.rotation_euler = (0, roll, angle)
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=False)
         obj.data.materials.append(self.materials[color])
         for vertex in obj.data.vertices:
@@ -271,21 +273,23 @@ def body(character):
         vest_panel(character, sign)
     character.block(
         "Radio rim",
-        (0.212, -0.167, 1.230),
-        (0.134, 0.088, 0.136),
+        (0.129, -0.204, 1.186),
+        (0.094, 0.088, 0.122),
         "radio side",
         "Chest",
         0.013,
         0.13,
+        roll=0.16,
     )
     character.block(
         "Radio face",
-        (0.215, -0.205, 1.236),
-        (0.117, 0.029, 0.116),
+        (0.129, -0.248, 1.186),
+        (0.084, 0.029, 0.110),
         "radio",
         "Chest",
         0.008,
         0.13,
+        roll=0.16,
     )
 
 
