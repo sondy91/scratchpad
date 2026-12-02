@@ -26,7 +26,8 @@ PALETTE = {
     'skin': 'A1664E', 'hair': '302D35', 'shirt': '9D91C8',
     'vest': 'F0AC32', 'pocket': 'E6A12C', 'pants': '333654', 'boot': 'E5A332',
     'sole': 'C38624', 'radio': 'FF8629', 'radio side': 'DD651E',
-    'eye': 'FFF5E8', 'iris': '211C21', 'mouth': '45251E',
+    'eye': 'FFF5E8', 'iris': '302319', 'mouth': '45251E',
+    'nose shade': '88513B', 'lid': '905742',
 }
 
 # Front edge starts at the left temple and sweeps around the back of the skull.
@@ -40,12 +41,13 @@ CUT_CORNERS = [
     (0.69, 1), (-0.69, 1), (-1, 0.62), (-1, -0.62),
 ]
 HEAD = [
-    (1.297, 0.175, 0.156, -0.014),
-    (1.344, 0.211, 0.190, -0.006),
+    (1.297, 0.204, 0.186, -0.010),
+    (1.344, 0.229, 0.206, -0.006),
     (1.495, 0.275, 0.224, -0.005),
     (1.645, 0.283, 0.224, 0.002),
-    (1.728, 0.262, 0.200, 0.012),
-    (1.747, 0.184, 0.142, 0.031),
+    (1.760, 0.258, 0.200, 0.010),
+    (1.785, 0.228, 0.180, 0.017),
+    (1.803, 0.166, 0.140, 0.033),
 ]
 
 PIVOTS = {
@@ -61,6 +63,10 @@ for side, sign in [('L', -1), ('R', 1)]:
         f'Knee_{side}': ((sign * 0.132, 0, HIP_Z - THIGH), f'Hip_{side}'),
         f'Ankle_{side}': ((sign * 0.132, 0, HIP_Z - THIGH - SHIN), f'Knee_{side}'),
     })
+
+
+def head_depth(y):
+    return y * (REAR_HEAD_DEPTH if y > 0 else 1)
 
 
 def create_rig():
@@ -98,7 +104,7 @@ class Character:
         data = bpy.data.meshes.new(name)
         if weights == 'Head':
             vertices = [
-                (x * HEAD_WIDTH, y * (REAR_HEAD_DEPTH if y > 0 else 1), HEAD_PIVOT_Z + (z - HEAD_PIVOT_Z) * HEAD_SCALE)
+                (x * HEAD_WIDTH, head_depth(y), HEAD_PIVOT_Z + (z - HEAD_PIVOT_Z) * HEAD_SCALE)
                 for x, y, z in vertices
             ]
         else:
@@ -148,16 +154,25 @@ class Character:
         obj.vertex_groups.new(name=bone).add(list(range(len(obj.data.vertices))), 1, 'REPLACE')
         obj.select_set(False)
 
-    def face_patch(self, name, outline, color, offset):
-        mid_x = sum(x for x, _ in outline) / len(outline)
-        mid_z = sum(z for _, z in outline) / len(outline)
-        verts = [(x, front(x, z) - offset, z) for x, z in [*outline, (mid_x, mid_z)]]
-        faces = [(len(outline), k, (k + 1) % len(outline)) for k in range(len(outline))]
-        # The glTF exporter preserves winding. Face the camera along negative Y.
-        if sum(x * outline[(k+1) % len(outline)][1] - outline[(k+1) % len(outline)][0] * z
-               for k, (x, z) in enumerate(outline)) < 0:
-            faces = [tuple(reversed(face)) for face in faces]
-        return self.mesh(name, verts, faces, color, 'Head')
+    def face_patch(self, name, outline, color, offset, surface=None):
+        surface = surface or front
+        vertices, faces = face_surface(outline, surface, offset)
+        return self.mesh(name, vertices, faces, color, 'Head')
+
+
+def face_surface(outline, surface, offset):
+    # Close enough sampling to follow the cheek plane at a three-quarter angle.
+    if sum(x * outline[(i+1) % len(outline)][1] - outline[(i+1) % len(outline)][0] * z
+           for i, (x, z) in enumerate(outline)) < 0:
+        outline = list(reversed(outline))
+    mx = sum(x for x, _ in outline) / len(outline)
+    mz = sum(z for _, z in outline) / len(outline)
+    count = len(outline)
+    rings = [(mx + (x-mx)*r, mz + (z-mz)*r) for r in (1, .55) for x,z in outline]
+    vertices = [(x, surface(x,z)-offset, z) for x,z in [*rings, (mx,mz)]]
+    faces = [(i, (i+1)%count, count+(i+1)%count, count+i) for i in range(count)]
+    faces.extend((count+i, count+(i+1)%count, count*2) for i in range(count))
+    return vertices, faces
 
 
 def ring_faces(rows, sides):
@@ -193,45 +208,136 @@ def ellipse(x, z, w, h, tint=0):
     return [(x + w*math.cos(a*TAU/20), z + h*math.sin(a*TAU/20) + tint*math.cos(a*TAU/20)) for a in range(20)]
 
 
+def ear(character, sign):
+    # Flat six-sided plate with a thin rim. The front edge tucks into the temple.
+    outline = [(-.078,.022), (-.044,.087), (.031,.083),
+               (.079,.037), (.061,-.051), (-.027,-.083)]
+    count = len(outline)
+    cy, cz = .040, 1.479
+    rear = [(sign*(.253 if y < -.02 else .298), cy+y, cz+z) for y,z in outline]
+    front = [(sign*(.334+.16*(head_depth(cy+y)-head_depth(cy))+.05*z), cy+y, cz+z) for y,z in outline]
+    faces = [tuple(reversed(range(count)))]
+    for k in range(count):
+        j = (k+1)%count
+        faces.append((k,j,count+j,count+k))
+    faces.append(tuple(range(count,2*count)))
+    if sign > 0:
+        faces = [tuple(reversed(face)) for face in faces]
+    character.mesh(f'Ear {sign}', [*rear,*front], faces, 'skin', 'Head')
+
+
+def eye_and_brow(character, sign):
+    cx, cz = sign*.112, 1.597
+    width, height, tilt = .056, .044, sign*.0025
+
+    def globe(x,z):
+        u = (x-cx)/width
+        v = (z-cz-tilt*u)/height
+        return front(x,z)-.007-.013*max(0,1-u*u-v*v)
+
+    character.face_patch(f'Eye white {sign}', ellipse(cx, cz, width, height, tilt), 'eye', 0, globe)
+    pupil = cx+.014
+    character.face_patch(f'Iris {sign}', ellipse(pupil, cz-.0005, .0305, .040), 'iris', .0032, globe)
+    character.face_patch(f'Eye shine {sign}', ellipse(pupil-.012, cz+.020, .0075, .010), 'eye', .0045, globe)
+
+    # A thin upper lid follows the top of the globe and buries it into the face plane.
+    angles = [(.13+i*.123)*math.pi for i in range(7)]
+    xs = [cx+width*math.cos(a) for a in angles]
+    zs = [cz+height*math.sin(a)+tilt*math.cos(a) for a in angles]
+    range_count = len(xs)
+    lid = [(x, globe(x,z+offset)-.0035, z+offset) for offset in (.005,-.004) for x,z in zip(xs,zs)]
+    faces = [(i, i+1, range_count+i+1, range_count+i) for i in range(range_count-1)]
+    character.mesh(f'Upper lid {sign}', lid, faces, 'lid', 'Head')
+
+    # Chamfered outer corners keep the eyebrow broad without a bulky block.
+    xz = [(sign*.057,1.666),(sign*.169,1.680),(sign*.182,1.689),
+          (sign*.173,1.715),(sign*.160,1.719),(sign*.054,1.700)]
+    if sign < 0:
+        xz = list(reversed(xz))
+    mx = sum(x for x,_ in xz)/len(xz)
+    mz = sum(z for _,z in xz)/len(xz)
+    inner = [(mx+(x-mx)*.9,mz+(z-mz)*.82) for x,z in xz]
+    vertices = [(x,front(x,z-.008)-d,z-.008) for outline,d in ((xz,.004),(inner,.021)) for x,z in outline]
+    count = len(xz)
+    faces = [(k,(k+1)%count,count+(k+1)%count,count+k) for k in range(count)]
+    faces.append(tuple(range(count,count*2)))
+    character.mesh(f'Chamfered brow {sign}', vertices, faces, 'hair', 'Head')
+
+
+def nose(character):
+    # A wedge with four exposed planes: bridge, both sides, and underside.
+    top_z, base_z = 1.685, 1.510
+    vertices = [
+        (-.010, front(-.010,top_z)+.005, top_z),
+        (.010, front(.010,top_z)+.005, top_z),
+        (-.039, -.2865, 1.526), (.041, -.2865, 1.526),
+        (-.047, front(-.047,base_z)+.006, base_z),
+        (.047, front(.047,base_z)+.006, base_z),
+    ]
+    faces = [(0,2,3,1),(2,0,4),(1,3,5),(3,2,4,5),(4,0,1,5)]
+    obj = character.mesh('Four-plane nose', vertices, faces, 'skin', 'Head')
+    obj.data.materials.append(character.materials['nose shade'])
+    obj.data.polygons[3].material_index = 1
+
+
+
+HAIR_CROWN = [
+    (-.291,-.054),(-.244,-.157),(-.163,-.206),(-.009,-.223),
+    (.157,-.232),(.237,-.170),(.287,-.050),(.279,.104),
+    (.182,.216),(.002,.251),(-.173,.212),(-.275,.117),
+]
+
+
+def crown_height(x, y):
+    # The planes meet along the diagonal from crown vertices 2 to 8.
+    a, b = HAIR_CROWN[2], HAIR_CROWN[8]
+    origin = head_depth(a[1])
+    slope = (b[0] - a[0]) / (head_depth(b[1]) - origin)
+    depth = head_depth(y)
+    return 1.856 + .20*x - .080*depth - .245*max(0, a[0] + slope*(depth-origin) - x)
+
+
+def hair(character):
+    # One perimeter for the hairline, one for the crown, two broad crown planes.
+    hairline = (1.530,1.548,1.766,1.794,1.784,1.668,1.548,1.484,1.426,1.384,1.427,1.478)
+    base = [
+        (u*(.302 if z < 1.7 else .277), v*(.219 if v > .6 else .245 if z < 1.7 else .225), z)
+        for (u,v),z in zip(PROFILE,hairline)
+    ]
+    top = [(x, y, crown_height(x, y)) for x, y in HAIR_CROWN]
+    n=len(base)
+    faces=[tuple(reversed(range(n)))]
+    faces.extend((i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n))
+    faces += [tuple(n+i for i in (2,3,4,5,6,7,8)), tuple(n+i for i in (8,9,10,11,0,1,2))]
+    character.mesh('Simple swept hair', [*base,*top],faces,'hair','Head')
+
+
 def head(character):
-    character.rings('Face planes', [(z, w, d, 0, y) for z, w, d, y in HEAD], 'skin', 'Head')
+    # Lift the outer jaw corners and cut a diagonal cheek plane below the temple.
+    # The inner face profile stays unchanged so the eyes and bridge fit its surface.
+    cheek = [0, .018, .038, .008, 0, 0, 0]
+    vertices = [
+        (u*w, center+v*d, z+cheek[i]*max(0, (abs(u)-.70)/.30))
+        for i, (z,w,d,center) in enumerate(HEAD) for u,v in PROFILE
+    ]
+    # Keep the hidden upper scalp below the tilted crown on both sides.
+    vertices = [(x,y,min(z,crown_height(x,y)-.013) if z>1.742 else z) for x,y,z in vertices]
+    character.mesh('Face planes', vertices, ring_faces(len(HEAD), len(PROFILE)), 'skin', 'Head')
     character.rings('Neck', [(1.215, 0.112, 0.102, 0, 0.007), (1.357, 0.120, 0.108, 0, 0.010)], 'skin', 'Head')
 
-    # The cap uses a single continuous, asymmetrical hairline around the brow, temples and back.
-    hairline = (1.530, 1.540, 1.734, 1.752, 1.750, 1.641, 1.548, 1.484, 1.426, 1.384, 1.427, 1.478)
-    vertices = [(u*(0.302 if z < 1.70 else 0.277), v*(0.219 if v > 0.6 else 0.245 if z < 1.70 else 0.225), z)
-                for (u,v), z in zip(PROFILE, hairline)]
-    vertices += [(u*0.300, 0.019 + v*0.245, 1.789 + 0.029*u - 0.019*v) for u,v in PROFILE]
-    vertices += [(u*0.254 + 0.016, 0.037 + v*0.208, 1.827 + 0.061*u - 0.033*v) for u,v in PROFILE]
-    vertices += [(u*0.082 + 0.141, 0.042 + v*0.121, 1.866 + 0.036*u - 0.041*v) for u,v in PROFILE]
-    character.mesh('Swept hair cap', vertices, ring_faces(4, len(PROFILE)), 'hair', 'Head')
+    hair(character)
 
     for sign in (-1, 1):
-        character.rings(f'Ear {sign}', [
-            (1.414, 0.062, 0.057, sign*0.259, 0.038), (1.451, 0.079, 0.077, sign*0.269, 0.042),
-            (1.540, 0.080, 0.072, sign*0.267, 0.057), (1.584, 0.043, 0.042, sign*0.252, 0.061),
-        ], 'skin', 'Head')
-        eye_x = sign * 0.112
-        eye_z = 1.592
-        character.face_patch(f'Eye white {sign}', ellipse(eye_x, eye_z, 0.049, 0.052, sign*0.003), 'eye', 0.006)
-        iris_x = eye_x + 0.014
-        character.face_patch(f'Iris {sign}', ellipse(iris_x, eye_z, 0.030, 0.048), 'iris', 0.009)
-        character.face_patch(f'Eye shine {sign}', ellipse(iris_x - 0.011, eye_z + 0.024, 0.009, 0.011), 'eye', 0.012)
-        inner, outer = sign*0.058, sign*0.177
-        character.face_patch(f'Brow {sign}', [(inner,1.662), (outer,1.677), (outer,1.714), (inner,1.698)], 'hair', 0.013)
+        ear(character, sign)
+        eye_and_brow(character, sign)
+    nose(character)
 
-    a = (0, front(0, 1.664)-0.005, 1.664)
-    l = (-0.040, front(-0.04, 1.490)-0.009, 1.490)
-    r = (0.040, front(0.04, 1.492)-0.009, 1.492)
-    t = (0.006, -0.297, 1.503)
-    b = (0, -0.269, 1.479)
-    character.mesh('Angular nose', [a,l,t,r,b], [(0,1,2),(0,2,3),(1,4,2),(2,4,3),(0,3,4,1)], 'skin', 'Head')
-
-    outline = [(-0.089,1.451),(-0.041,1.438),(0.004,1.432),(0.053,1.438),(0.090,1.455),
-               (0.066,1.422),(0.023,1.406),(-0.026,1.408),(-0.068,1.424)]
-    character.face_patch('Smile', outline, 'mouth', 0.007)
-    character.face_patch('Teeth', [(-0.074,1.446),(-0.039,1.433),(0.004,1.428),(0.050,1.434),(0.077,1.448),
-                                    (0.059,1.424),(0.023,1.416),(-0.025,1.418),(-0.054,1.426)], 'eye', 0.010)
+    outline = [(-.095,1.460),(-.047,1.447),(0.004,1.438),(0.057,1.442),(0.096,1.458),
+               (0.073,1.427),(0.027,1.413),(-0.028,1.417),(-0.073,1.435)]
+    teeth = [(-.080,1.453),(-.042,1.443),(.004,1.433),(.052,1.437),(.081,1.449),
+             (.064,1.430),(.024,1.420),(-.025,1.424),(-.062,1.437)]
+    character.face_patch('Smile', [(x,z+.014) for x,z in outline], 'mouth', .008)
+    character.face_patch('Teeth', [(x,z+.014) for x,z in teeth], 'eye', .012)
 
 
 def vest_panel(character, sign):
