@@ -14,6 +14,16 @@ PIXEL = 0.00136
 CHIN = 1.307
 CENTER_X = 235
 CHIN_Y = 602
+FRONT_FLAT = 24 * PIXEL
+FRONT_SLOPE = 0.7
+# Sheet y, front corner x, outside x, profile front, side and rear.
+FACE_SECTIONS = [
+    (602, 75, 125, 474, 582, 626),
+    (470, 117, 137, 484, 615, 737),
+    (412, 117, 128, 487.2, 615, 743),  # temple fits beneath the hair tabs
+    (306, 117, 132, 493, 615, 754),
+    (242, 103, 120, 508, 610, 742),
+]
 
 
 def point(x, y, side):
@@ -21,9 +31,15 @@ def point(x, y, side):
 
 
 def front_depth(z, x=0):
-    # Two broad facial planes turn toward the temples. This preserves the front
-    # trace while giving the features a surface visible from oblique views.
-    return -0.185 + (z - CHIN) * 0.052 + abs(x) * 0.45
+    """Exact depth of the facial panels, shared by their attached features."""
+    sheet_y = CHIN_Y - (z - CHIN) / PIXEL
+    depth = FACE_SECTIONS[-1][3]
+    for lower, upper in zip(FACE_SECTIONS, FACE_SECTIONS[1:]):
+        if sheet_y >= upper[0]:
+            t = min(1, max(0, (lower[0] - sheet_y) / (lower[0] - upper[0])))
+            depth = lower[3] + t * (upper[3] - lower[3])
+            break
+    return (depth - 610) * PIXEL + max(0, abs(x) - FRONT_FLAT) * FRONT_SLOPE
 
 
 def create(character, name, vertices, faces, material, secondary=None):
@@ -78,58 +94,53 @@ def patch(character, name, outlines, surface, colors):
 def face(character):
     # Cross-sections use front-plane, cheek edge, side and rear landmarks.
     # Each band ends at an anatomical landmark rather than an evenly spaced ring.
-    sections = [
-        # sheet y, front corner x, outside x, profile front, side, rear
-        (602, 75, 125, 474, 582, 626),
-        (470, 117, 137, 484, 615, 737),
-        (306, 117, 135, 493, 615, 754),
-        (255, 103, 120, 508, 610, 742),
-    ]
     vertices = []
-    for row, (y, corner, outside, front, side, rear) in enumerate(sections):
+    for row, (y, corner, outside, front, side, rear) in enumerate(FACE_SECTIONS):
         for index, (x, depth) in enumerate(
             [
-                (-corner, front + corner * 0.45),
-                (0, front),
-                (corner, front + corner * 0.45),
+                (-corner, front + (corner - 24) * FRONT_SLOPE),
+                (-24, front),
+                (24, front),
+                (corner, front + (corner - 24) * FRONT_SLOPE),
                 (outside, side),
                 (outside * 0.74, rear),
                 (-outside * 0.74, rear),
                 (-outside, side),
             ]
         ):
-            jaw_y = (602, 602, 602, 577, 562, 562, 577)[index] if row == 0 else y
+            jaw_y = (602, 602, 602, 602, 577, 562, 562, 577)[index] if row == 0 else y
             vertices.append(point(CENTER_X + x, jaw_y, depth))
-    faces = [tuple(reversed(range(7)))]
-    for row in range(len(sections) - 1):
-        for i in range(7):
+    faces = [tuple(reversed(range(8)))]
+    for row in range(len(FACE_SECTIONS) - 1):
+        for i in range(8):
             faces.append(
                 (
-                    row * 7 + i,
-                    row * 7 + (i + 1) % 7,
-                    (row + 1) * 7 + (i + 1) % 7,
-                    (row + 1) * 7 + i,
+                    row * 8 + i,
+                    row * 8 + (i + 1) % 8,
+                    (row + 1) * 8 + (i + 1) % 8,
+                    (row + 1) * 8 + i,
                 )
             )
-    faces.append(tuple(range(21, 28)))
+    top = (len(FACE_SECTIONS) - 1) * 8
+    faces.append(tuple(range(top, top + 8)))
     obj = create(
         character, "Reference face planes", vertices, faces, "skin", ("cheek shade",)
     )
     # Warm dark jaw side, kept as one broad surface.
-    for i in (3, 7):
+    for i in (4, 8):
         obj.data.polygons[i].material_index = 1
     # Add a neck which meets the head and the existing collar.
     vertices = [
         point(CENTER_X + x, y, depth)
         for x, y, depth in [
-            (-84, 669, 547),
-            (84, 669, 547),
-            (84, 669, 731),
-            (-84, 669, 731),
-            (-84, 550, 547),
-            (84, 550, 547),
-            (84, 540, 714),
-            (-84, 540, 714),
+            (-94, 669, 547),
+            (94, 669, 547),
+            (94, 669, 731),
+            (-94, 669, 731),
+            (-94, 550, 547),
+            (94, 550, 547),
+            (94, 540, 714),
+            (-94, 540, 714),
         ]
     ]
     create(
@@ -161,14 +172,15 @@ def ears(character):
         (-0.78, -0.62),
     ]
     for sign in (-1, 1):
-        center = Vector((sign * 0.225, 0.068, CHIN + (602 - 440) * PIXEL))
-        tangent = Vector((sign * 0.053, 0.068, 0))
-        normal = Vector((sign * 0.789, -0.615, 0))
-        up = Vector((0, 0, 0.086))
+        center = Vector((sign * 0.225, 0.083, CHIN + (602 - 437) * PIXEL))
+        tangent = Vector((sign * 0.048, 0.080, 0))
+        normal = tangent.cross(Vector((0, 0, 1))) * sign
+        normal.normalize()
+        up = Vector((0, 0, 0.092))
         perimeter = [center + tangent * u + up * v for u, v in outline]
-        rim = [p + normal * 0.007 for p in perimeter]
-        front = [center + (p - center) * 0.91 + normal * 0.015 for p in perimeter]
-        vertices = [tuple(p - normal * 0.009) for p in perimeter] + [
+        rim = [p + normal * 0.002 for p in perimeter]
+        front = [center + (p - center) * 0.95 + normal * 0.007 for p in perimeter]
+        vertices = [tuple(p - normal * 0.005) for p in perimeter] + [
             tuple(p) for p in rim + front
         ]
         n = len(perimeter)
@@ -204,8 +216,8 @@ def eye(character, sheet_x, sign):
     pupil_x = cx - sign * 10.5 * PIXEL
     eye_surface = (
         lambda x, z: front_depth(z, x)
-        - 0.004
-        - 0.006 * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2))
+        - 0.002
+        - 0.004 * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2 - ((z - cz) / rz) ** 2))
     )
     outer = ellipse(cx, cz, rx, rz)
     inner = ellipse(pupil_x, cz, 18 * PIXEL, 27 * PIXEL)
@@ -240,7 +252,7 @@ def eye(character, sheet_x, sign):
     inset = [(midx + (x - midx) * 0.95, midz + (z - midz) * 0.86) for x, z in contour]
     vertices = [
         (x, front_depth(z, x) - d, z)
-        for poly, d in ((contour, 0.004), (inset, 0.016))
+        for poly, d in ((contour, 0.0015), (inset, 0.011))
         for x, z in poly
     ]
     faces = [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [
@@ -283,7 +295,7 @@ def smile(character):
         arch = max(0, 1 - u * u) ** 0.65
         for border in (0, 3, 19, 23):
             z = top - border * PIXEL * arch
-            vertices.append((x, front_depth(z, x) - 0.006 - 0.004 * arch, z))
+            vertices.append((x, front_depth(z, x) - 0.0015 - 0.003 * arch, z))
     faces = []
     colors = []
     for i in range(steps):
@@ -300,15 +312,15 @@ def hair(character):
     # Hand-traced front contour, with the 499–812px profile controlling the back.
     # These vertices describe a wedge and temple tabs, not stacked rounded rings.
     raw = [
-        (101, 412, 580),  # 0 left temple tip
-        (99, 305, 575),  # 1 temple upper
+        (101, 412, 590),  # 0 left temple tip
+        (99, 245, 588),  # 1 temple upper
         (133, 245, 493),  # 2 forehead corner
         (253, 270, 482),  # 3 front center dip
         (347, 242, 493),  # 4 opposite forehead corner
-        (363, 307, 575),  # 5
-        (362, 412, 580),  # 6 right temple tip
+        (363, 242, 588),  # 5
+        (362, 412, 590),  # 6 right temple tip
         (389, 284, 630),  # 7 right outside
-        (366, 232, 499),  # 8 under swept crest
+        (235, 238, 610),  # 8 hidden underside support
         (366, 140, 499),  # 9 top crest
         (112, 187, 510),  # 10 top left shoulder
         (60, 278, 640),  # 11 left outside
@@ -321,35 +333,51 @@ def hair(character):
         (333, 196, 713),  # 18 rear crown right
         (138, 204, 713),  # 19 rear crown left
         (94, 284, 812),  # 20 rear widest left
+        (100, 412, 615),  # 21 flat left temple bottom
+        (86, 378, 637),  # 22 left ear notch
+        (363, 412, 615),  # 23 flat right temple bottom
+        (375, 378, 637),  # 24 right ear notch
     ]
     vertices = [point(*v) for v in raw]
+    # Keep the large side facets planar. Project only their hidden depth axis
+    # in the profile view; the small front adjustments are under six sheet pixels.
+    for anchors, indices in [((7, 15, 17), (24, 23, 6, 16)), ((7, 17, 18), (5,))]:
+        a, b, c = (Vector(vertices[i]) for i in anchors)
+        normal = (b - a).cross(c - a)
+        for i in indices:
+            _, y, z = vertices[i]
+            x = a.x - (normal.y * (y - a.y) + normal.z * (z - a.z)) / normal.x
+            vertices[i] = (x, y, z)
     faces = [
-        (0, 1, 2, 10, 11, 12),  # large near side plane including narrow temple
+        (1, 2, 10, 11, 12, 22),  # broad near side plane
         (2, 3, 9),  # broad sweep, with a shallow ridge at the dip
         (3, 4, 9),
         (2, 9, 10),  # upper wedge triangle
-        (4, 5, 6, 7, 8, 9),
+        (4, 5, 9),  # front overhang ends at the raised temple root
         (10, 9, 18, 19),  # top crown plane
         (11, 10, 19, 20),
-        (9, 8, 7, 17, 18),
+        (5, 7, 17, 18),  # broad crown flank from the side reference
         (19, 18, 17, 20),
         (20, 17, 16, 13),
         (13, 16, 15, 14),
         (12, 11, 20, 13, 14),
-        (7, 6, 15, 16, 17),
+        (7, 24, 23, 6, 15, 16, 17),
+        (0, 1, 22, 21),  # flat-bottomed temple tabs
+        (5, 6, 23, 24),
+        (9, 5, 18),
+        (5, 24, 7),
     ]
     # Close the cap above the forehead. A single nonplanar polygon here can be
     # triangulated through the forehead and appear as hanging dark fragments.
-    inside = len(vertices)
-    vertices.append(point(CENTER_X, 238, 610))
-    boundary = (0, 12, 14, 15, 6, 5, 4, 3, 2, 1)
+    inside = 8
+    boundary = (0, 21, 22, 12, 14, 15, 6, 5, 4, 3, 2, 1)
     faces.extend(
         (a, boundary[(i + 1) % len(boundary)], inside) for i, a in enumerate(boundary)
     )
     obj = create(character, "Reference swept hair", vertices, faces, "hair")
     # Deliberate broad color planes match the graphic lighting of the illustration.
     obj.data.materials.append(character.materials["hair top"])
-    for index in (3, 5, 6):
+    for index in (3, 5, 6, 7, 15):
         obj.data.polygons[index].material_index = 1
 
 

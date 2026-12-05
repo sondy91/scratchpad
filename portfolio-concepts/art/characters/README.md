@@ -6,20 +6,22 @@ Both Blender files include in-place Idle, Walk, and Run clips. The GIFs capture 
 
 | Design | Blender source | Browser asset | Geometry |
 | --- | --- | --- | --- |
-| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,808 triangles, 244 KiB |
+| Faceted | [faceted.blend](faceted.blend) | [faceted.glb](../../public/characters/faceted.glb) | 1,838 triangles, 247 KiB |
 | Vinyl | [vinyl.blend](vinyl.blend) | [vinyl.glb](../../public/characters/vinyl.glb) | 9,904 triangles, 305 KiB |
 
 ## Faceted reference fit
 
 The current head is built from the [front and profile reference sheet](faceted-reference-head.webp). Its traced positions are in [faceted_reference_head.py](faceted_reference_head.py). The front trace uses x=235 as the center and y=602 as the chin. The side trace uses x=610 as the depth origin. Each source pixel corresponds to 0.00136 Blender units.
 
-The geometry has a broad, flat chin, a jaw that rises toward the ears, forward-facing ear plates, and a wedge-shaped swept cap. Two broad facial planes now turn toward the temples, preserving the front outline while giving the eyes and smile a readable profile. Eye depth is reduced from 0.016 to 0.006 units, the irises sit within the white outlines, and the highlights are smaller. The eye whites and irises share a border. The face uses fixed surfaces and the body uses the existing 13-bone armature.
+The geometry has a flat center panel across the face and chin, flanked by panels that turn toward the temples. This removes the center seam while preserving the readable eye profile. Facial features use the actual skin depth at each height. The eye surface sits 0.002 units forward of the skin, with a shallow 0.004-unit dome. Brows and smile also sit closer to the face. The eye whites and irises share a border. The face uses fixed surfaces and the body uses the existing 13-bone armature.
 
-The latest pass separates the swept hair into broad triangles and closes its underside with explicit triangles above the forehead. This prevents the underside polygon from being triangulated across the face. The orange radio is smaller, lower, closer to the collar, and tilted in the front view to follow the reference.
+The hair has 25 vertices, broad planar side panels, and flat-bottomed temple tabs with a small notch above each ear. Its hidden underside uses explicit triangles above the forehead. The skin beneath the tabs is inset so it cannot protrude through them, and the upper head meets the overhang. This avoids the folded side panel and exposed skin from the intermediate models.
+
+The ears remain simple seven-sided plates. Their front outline is narrower, their profile is taller and wider, and their rim is thinner. The neck is wider and the shirt extends farther back to cover its base. The orange radio retains its smaller size, lower collar placement, and front-view tilt.
 
 The [four-view comparison](faceted-traced-turnaround.webp) puts the supplied reference above actual Blender renders. Both rows use the same pixel scale and landmark alignment. The renderer writes front, left, back, right, and three-quarter views. Left and right are true 90° profiles. The [latest before/after](faceted-polish-comparison.webp) uses identical cameras and lighting for both versions.
 
-The source illustration has its own lighting and differences between views. The trace sets geometry and feature placement. The side hairline, ear bevels, and cheek shading still differ from the illustration. The Blender models and browser exports contain actual geometry. The head, hair and ear meshes were checked for open edges and zero-area faces; the exported GLB retains 13 joints and all three clips. The browser check covers clip playback, orbit/reset, and mobile reduced motion.
+The source illustration has its own lighting and differences between views. The trace sets geometry and feature placement; cheek shading and the nose underside still differ from the illustration. The Blender models and browser exports contain actual geometry. The head, hair and ear meshes were checked for open edges and zero-area faces. Ray checks verify clearance between the face and its features; 2,652 samples across the right temple tab remain outside the skin. The exported GLB retains 13 joints and all three clips. The browser check covers clip playback, orbit/reset, and mobile reduced motion.
 
 The older [three-quarter concept](../../concept-studies/platform-engineer-simple-characters-1-3.webp), [A-pose sheet](faceted-reference-turnaround.webp), [early proportion comparison](faceted-head-comparison.webp), and [first full-body comparison](faceted-comparison.webp) remain available.
 
