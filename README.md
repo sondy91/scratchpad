@@ -88,6 +88,6 @@ The implementation deliberately uses system fonts and bundled SVGs, with no font
 
 ## Source backup and Git workflow
 
-The configured backup destination is [sondy91/scratchpad, branch `liftlog`](https://github.com/sondy91/scratchpad/tree/liftlog). This is a public source-code repository; the first push is pending explicit user approval for public publication. LiftLog has its own independent branch history; Scratchpad's `main` branch is separate. After publication is authorized, commit and push each coherent, verified development milestone to `origin/liftlog`, and verify that the remote branch matches the local commit before reporting a successful backup. See `AGENTS.md` for the standing development instructions.
+The source backup destination is [sondy91/scratchpad, branch `liftlog`](https://github.com/sondy91/scratchpad/tree/liftlog). The user explicitly approved public publication of LiftLog's source and Git history on 2026-12-12. LiftLog has its own independent branch history; Scratchpad's `main` branch is separate. Commit and push each coherent, verified development milestone to `origin/liftlog`, and verify that the remote branch matches the local commit before reporting a successful backup. See `AGENTS.md` for the standing development instructions.
 
 Source backup does not upload workout data. JSON exports, local databases, signing keys, environment secrets, dependencies, and build caches are excluded from Git. The initial milestone verification record is preserved in `docs/verification-0.1.0.json`.
