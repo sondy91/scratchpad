@@ -21,18 +21,18 @@ The next storage change should migrate to bounded records (such as one workout p
 
 Media should remain bundled files referenced by ID/path. Photographs then increase APK size, not the size of every historical workout record.
 
-## Candidate exercise assets
+## Exercise assets
 
-Recommended starting dataset: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), revision `c8b21064cd8f2f36263125e21edb98eab00286b6`.
+Bundled starting dataset: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), revision `c8b21064cd8f2f36263125e21edb98eab00286b6`.
 
 - Inspected 880 exercise records. Entries include equipment, muscles, instructions, and paired JPEG start/end images.
 - Its [LICENSE.md](https://github.com/yuhonas/free-exercise-db/blob/c8b21064cd8f2f36263125e21edb98eab00286b6/LICENSE.md) declares the Unlicense/public-domain dedication. The upstream dataset, [wrkout/exercises.json](https://github.com/wrkout/exercises.json), also declares the Unlicense.
 - The README explicitly supports checking out images and JSON for local use. LiftLog can bundle a curated subset without a runtime API key, image CDN, or Internet dependency.
 - Preserve the upstream license, exact revision, image paths, and source credit in an attribution manifest when incorporating assets. Use the exercise images, not the separate site's favicon or third-party site branding.
 
-Verified candidate IDs include `Goblet_Squat`, `Dumbbell_Bench_Press`, `Dead_Bug`, `Seated_Cable_Rows`, `One-Arm_Dumbbell_Row`, `Farmers_Walk`, `Pallof_Press`, `Leg_Press`, and `Dumbbell_Shoulder_Press`. The Leg Press start/end pair was downloaded for visual inspection; it depicts an actual leg-press machine rather than a generic squat/seated figure.
+LiftLog 0.1.2 includes ten manually reviewed male photo pairs. See [EXERCISE_MEDIA.md](EXERCISE_MEDIA.md) for the complete selection, excluded variations, attribution manifest, and offline verification. Photos add approximately 1.2 MB to bundled assets; their bytes are never stored in the SQLite state or duplicated per workout. The teaching captions and descriptors increase library metadata modestly.
 
-Match exact movement and equipment before bundling. For example, the dataset's `Romanian_Deadlift` is not automatically the dumbbell variation, `Box_Squat` uses a barbell, and band-assisted pull-ups are not machine-assisted pull-ups. Leave an existing illustration/text fallback when no suitable matching pair is approved. Do not bulk-import all 880 exercises into the beginner interface.
+Match the actual movement before bundling. The dataset's dumbbell RDL, bodyweight box squat, and machine-assisted pull-up equivalents were not confirmed. Keep illustration/text fallbacks rather than misleading a beginner. Do not bulk-import all 880 exercises.
 
 An alternative is [wger](https://github.com/wger-project/wger): its exercise/media entries have individual Creative Commons licenses, while the application code is AGPL. Inspect and preserve each asset's own license/attribution rather than treating the entire collection as one uniform media license.
 

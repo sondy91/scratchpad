@@ -1,0 +1,168 @@
+{
+  "source": "https://github.com/yuhonas/free-exercise-db",
+  "revision": "c8b21064cd8f2f36263125e21edb98eab00286b6",
+  "license": "Unlicense",
+  "selection": "Male demonstrators, manually reviewed pairs; original images unchanged.",
+  "exercises": [
+    {
+      "exerciseId": "squat",
+      "upstreamId": "Goblet_Squat",
+      "files": [
+        {
+          "asset": "/media/photos/squat/start.jpg",
+          "upstreamPath": "exercises/Goblet_Squat/0.jpg",
+          "sha256": "342ea87afb9fa03d9b1ac9c28c269f9ad2536d40b5a73b0bfb1ea25c9d605d02"
+        },
+        {
+          "asset": "/media/photos/squat/finish.jpg",
+          "upstreamPath": "exercises/Goblet_Squat/1.jpg",
+          "sha256": "49d5facb019c3be9302134edf1e4b786cc88fbe25413ee7ba3e8d278952ded85"
+        }
+      ]
+    },
+    {
+      "exerciseId": "db_bench",
+      "upstreamId": "Dumbbell_Bench_Press",
+      "files": [
+        {
+          "asset": "/media/photos/db_bench/start.jpg",
+          "upstreamPath": "exercises/Dumbbell_Bench_Press/0.jpg",
+          "sha256": "06494fc5d679283ad7de10fd60149e543396bbd9ba65b0821937de317ce9e001"
+        },
+        {
+          "asset": "/media/photos/db_bench/finish.jpg",
+          "upstreamPath": "exercises/Dumbbell_Bench_Press/1.jpg",
+          "sha256": "29ce1d1335b10ae5e92b208c512f4f562493379a9c49bafb249f945c5b702299"
+        }
+      ]
+    },
+    {
+      "exerciseId": "cable_row",
+      "upstreamId": "Seated_Cable_Rows",
+      "files": [
+        {
+          "asset": "/media/photos/cable_row/start.jpg",
+          "upstreamPath": "exercises/Seated_Cable_Rows/0.jpg",
+          "sha256": "f5a4adf972f93a6c7b09e003f23005a1163653a7e36b71f1e374acab0243ddf7"
+        },
+        {
+          "asset": "/media/photos/cable_row/finish.jpg",
+          "upstreamPath": "exercises/Seated_Cable_Rows/1.jpg",
+          "sha256": "0b8e1a0b0fff86cafff45d851ea631a20d469713e9fd735031d3fffb0299fde6"
+        }
+      ]
+    },
+    {
+      "exerciseId": "lat_pull",
+      "upstreamId": "Wide-Grip_Lat_Pulldown",
+      "files": [
+        {
+          "asset": "/media/photos/lat_pull/start.jpg",
+          "upstreamPath": "exercises/Wide-Grip_Lat_Pulldown/0.jpg",
+          "sha256": "929bc29751c35d0a624840b24501e74dc59438d351e66cc017e7ee8682fb3346"
+        },
+        {
+          "asset": "/media/photos/lat_pull/finish.jpg",
+          "upstreamPath": "exercises/Wide-Grip_Lat_Pulldown/1.jpg",
+          "sha256": "781952e629e8a4cff549df94ee6b1da7e32c7cd507382d47e8566718c07807dd"
+        }
+      ]
+    },
+    {
+      "exerciseId": "db_row",
+      "upstreamId": "One-Arm_Dumbbell_Row",
+      "files": [
+        {
+          "asset": "/media/photos/db_row/start.jpg",
+          "upstreamPath": "exercises/One-Arm_Dumbbell_Row/0.jpg",
+          "sha256": "04b2f49e6ba0c2fce5f566fe53d03571715fa58350a2b8558b3dfa9110093a53"
+        },
+        {
+          "asset": "/media/photos/db_row/finish.jpg",
+          "upstreamPath": "exercises/One-Arm_Dumbbell_Row/1.jpg",
+          "sha256": "83d5ceaa6d9ec6732f0afedaaa9a842c34cfdedce89e6fed75681c0bf971174a"
+        }
+      ]
+    },
+    {
+      "exerciseId": "farmer",
+      "upstreamId": "Farmers_Walk",
+      "files": [
+        {
+          "asset": "/media/photos/farmer/start.jpg",
+          "upstreamPath": "exercises/Farmers_Walk/0.jpg",
+          "sha256": "e07a10c235963ea155d9504b91736f4dc1e8865b5aa3b7c744765a56bf3e2b05"
+        },
+        {
+          "asset": "/media/photos/farmer/finish.jpg",
+          "upstreamPath": "exercises/Farmers_Walk/1.jpg",
+          "sha256": "5a55e8adf33bea01078ad420e8b43d2b844bb64679a3029eab165b485096fd70"
+        }
+      ]
+    },
+    {
+      "exerciseId": "glute_bridge",
+      "upstreamId": "Butt_Lift_Bridge",
+      "files": [
+        {
+          "asset": "/media/photos/glute_bridge/start.jpg",
+          "upstreamPath": "exercises/Butt_Lift_Bridge/0.jpg",
+          "sha256": "f74f6813fc43cd5f60e6779ec182049a2ddb3ed9dc5777389dd4ab1880392d5c"
+        },
+        {
+          "asset": "/media/photos/glute_bridge/finish.jpg",
+          "upstreamPath": "exercises/Butt_Lift_Bridge/1.jpg",
+          "sha256": "3eacd0851b56e3e1ea29a0a73c596b0d10e4bc746dd64afaed50d7255eae0819"
+        }
+      ]
+    },
+    {
+      "exerciseId": "deadlift",
+      "upstreamId": "Barbell_Deadlift",
+      "files": [
+        {
+          "asset": "/media/photos/deadlift/start.jpg",
+          "upstreamPath": "exercises/Barbell_Deadlift/0.jpg",
+          "sha256": "f032a7e4566eb3e73258580add64bf2756cb465bfcee22fdfffbed0f43f1eae6"
+        },
+        {
+          "asset": "/media/photos/deadlift/finish.jpg",
+          "upstreamPath": "exercises/Barbell_Deadlift/1.jpg",
+          "sha256": "cf206d0738830af831872cfb054c7cf91a43b435f4cc20f4fdb00a2664654e90"
+        }
+      ]
+    },
+    {
+      "exerciseId": "ohp",
+      "upstreamId": "Dumbbell_Shoulder_Press",
+      "files": [
+        {
+          "asset": "/media/photos/ohp/start.jpg",
+          "upstreamPath": "exercises/Dumbbell_Shoulder_Press/0.jpg",
+          "sha256": "e0a775bfa0b32b63c84f19fba2b1a05db535bde849feb3e54a3479a943b3bed6"
+        },
+        {
+          "asset": "/media/photos/ohp/finish.jpg",
+          "upstreamPath": "exercises/Dumbbell_Shoulder_Press/1.jpg",
+          "sha256": "940d5aad6b85960e833f88e218de8ce4f806d84cf2764741f1cbff9cce365d84"
+        }
+      ]
+    },
+    {
+      "exerciseId": "leg_press",
+      "upstreamId": "Leg_Press",
+      "files": [
+        {
+          "asset": "/media/photos/leg_press/start.jpg",
+          "upstreamPath": "exercises/Leg_Press/0.jpg",
+          "sha256": "55079d514ae8d4dbc526731bb5120748e74a084ebcd546eaa890fa273427f0dc"
+        },
+        {
+          "asset": "/media/photos/leg_press/finish.jpg",
+          "upstreamPath": "exercises/Leg_Press/1.jpg",
+          "sha256": "f4e08d4ad4e6542f5dd923bbfabe9a28bf6c960bed02b1b9d65f6bafd6ceb051"
+        }
+      ]
+    }
+  ]
+}

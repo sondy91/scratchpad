@@ -1,14 +1,14 @@
-# LiftLog export format, version 1
+# LiftLog export format, version 2
 
 Exports are UTF-8 JSON. They are not encrypted. Their contents are visible to anyone with access to the exported file; the app does not transmit them.
 
 ```json
 {
   "app": "liftlog",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-12-12T12:00:00.000Z",
   "data": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "profile": {},
     "bodyweight": [],
     "measurements": [],
@@ -42,16 +42,18 @@ The workout clock stores accumulated `elapsedMs` and nullable `runningSince`. Re
 
 ## Media
 
-Exercise media is nullable or a descriptor `{kind: "illustration", asset: "/media/example.svg", alt: "..."}`. Built-in SVG references ship with the app and source archive. Version 1 does not import arbitrary URLs, SVG content, or uploaded media. Exercise instructions remain available independently of media.
+Exercise media is nullable, an illustration descriptor `{kind: "illustration", asset: "/media/example.svg", alt: "..."}`, or a photo descriptor `{kind: "photos", frames: [{asset, alt, label, caption}, ...], attribution: {name, url, license, revision}}`. Photo guides currently contain exactly two frames. Images and licenses are bundled with the app; exports include descriptors, not image bytes. Photo paths are restricted to `/media/photos/<id>/start.jpg` or `finish.jpg`; illustrations use flat `/media/<id>.svg` paths. Remote assets, path traversal, arbitrary SVG content, and uploads are not supported. Instructions remain independent of media.
+
+Version 1 → 2 migration validates the complete old state, then updates its schema and replaces only known built-ins' exact default illustrations with curated photo descriptors. All other fields, custom exercises, absent media, modified illustration choices, notes, history, and timer anchors are preserved. On application startup, the old snapshot is retained in a checkpoint transaction before publishing the upgraded state. A failed write leaves the old data intact. Older APKs do not accept version 2 backups; keep a version 1 export if a downgrade is needed.
 
 ## Restore and compatibility
 
-- Only the supported schema version is accepted; unknown future versions fail before replacement.
+- Versions 1 and 2 are accepted; version 1 migrates to version 2. Envelope and data versions must agree. Unknown future versions fail before replacement.
 - Invalid types, impossible dates, numeric limits, duplicate IDs, broken exercise references, and inconsistent completed sets fail validation.
 - Files are limited to 20 MB on import. The export schema is portable; that UI limit can be increased alongside appropriate performance checks in a future release.
 - Restore replaces the full dataset, including preferences and active workout. It does not merge or deduplicate workouts.
 - The pre-restore state becomes the local recovery snapshot in the same transaction. A failed transaction leaves current data unchanged.
 - Explicit Strength Log `_v: 4` files migrate through `importLegacy`. Exact source data remains in `legacy`. Known aliases merge exercise identity; unknown IDs remain separate custom exercises. Missing duration/distance data and RIR are not invented.
-- Valid raw internal version 1 snapshots can also be imported for recovery. Malformed raw files are diagnostic artifacts, not valid backups.
+- Valid raw internal version 1 and 2 snapshots can also be imported for recovery. Malformed raw files are diagnostic artifacts, not valid backups.
 
 Future schema revisions must implement explicit migrations and retain existing migration tests.

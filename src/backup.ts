@@ -9,6 +9,7 @@ import {
   localDate,
 } from './model';
 import { emptyState, exampleTemplate, prescription } from './catalog';
+import { bundledPhotos } from './media-library';
 
 type Rule = (v: unknown, path: string) => void;
 const fail = (path: string): never => {
@@ -120,15 +121,49 @@ const exerciseRule = object({
   personalSetup: text,
   userNotes: text,
   custom: bool,
-  media: nullable(
-    object({
-      asset: (v, p) => {
-        if (typeof v !== 'string' || !/^\/media\/[a-zA-Z0-9_-]+\.svg$/.test(v)) fail(p);
-      },
-      alt: text,
-      kind: one('illustration'),
-    }),
-  ),
+  media: nullable((v, p) => {
+    const media = rec(v, p);
+    if (media.kind === 'illustration') {
+      object({
+        kind: one('illustration'),
+        asset: (asset, path) => {
+          if (typeof asset !== 'string' || !/^\/media\/[a-zA-Z0-9_-]+\.svg$/.test(asset))
+            fail(path);
+        },
+        alt: text,
+      })(v, p);
+    } else {
+      object({
+        kind: one('photos'),
+        frames: array(
+          object({
+            asset: (asset, path) => {
+              if (
+                typeof asset !== 'string' ||
+                !/^\/media\/photos\/[a-zA-Z0-9_-]+\/(start|finish)\.jpg$/.test(asset)
+              )
+                fail(path);
+            },
+            alt: key,
+            label: key,
+            caption: key,
+          }),
+          2,
+          2,
+        ),
+        attribution: object({
+          name: key,
+          url: (url, path) => {
+            if (url !== 'https://github.com/yuhonas/free-exercise-db') fail(path);
+          },
+          license: one('Unlicense'),
+          revision: (rev, path) => {
+            if (typeof rev !== 'string' || !/^[a-f0-9]{40}$/.test(rev)) fail(path);
+          },
+        }),
+      })(v, p);
+    }
+  }),
 });
 const setRule = object({
   id: key,
@@ -180,7 +215,7 @@ const workoutRule = object({
   focusId: nullable(key),
 });
 const stateRule = object({
-  schemaVersion: one(1),
+  schemaVersion: one(1, 2),
   profile: object({
     heightCm: nullable(num(300, 1)),
     experience: one('beginner', 'intermediate', 'experienced'),
@@ -203,8 +238,15 @@ const stateRule = object({
 function unique(items: { id: string }[], path: string) {
   if (new Set(items.map((i) => i.id)).size !== items.length) fail(path + ' duplicate IDs');
 }
-export function validateState(value: unknown): State {
+function validateVersion(value: unknown, version: 1 | 2): State {
   stateRule(value, 'data');
+  const raw = rec(value, 'data');
+  if (raw.schemaVersion !== version) fail('data.schemaVersion');
+  if (
+    version === 1 &&
+    (raw.exercises as State['exercises']).some((e) => e.media && e.media.kind !== 'illustration')
+  )
+    fail('v1 media');
   const s = value as State;
   unique(s.exercises, 'exercises');
   unique(s.templates, 'templates');
@@ -261,12 +303,34 @@ export function validateState(value: unknown): State {
   }
   return s;
 }
+export function validateState(value: unknown): State {
+  return validateVersion(value, 2);
+}
+// Validate the entire old state before changing anything. Only replace a built-in's
+// exact default illustration; custom exercises and intentionally absent media survive.
+export function migrateState(value: unknown): State {
+  const raw = rec(value, 'data');
+  if (raw.schemaVersion === 2) return structuredClone(validateState(value));
+  if (raw.schemaVersion !== 1) throw Error('This data uses an unsupported schema version.');
+  const next = structuredClone(validateVersion(value, 1));
+  next.schemaVersion = 2;
+  for (const ex of next.exercises) {
+    if (
+      !ex.custom &&
+      ex.media?.kind === 'illustration' &&
+      ex.media.asset === `/media/${ex.id}.svg`
+    ) {
+      ex.media = bundledPhotos(ex.id) ?? ex.media;
+    }
+  }
+  return validateState(next);
+}
 export function exportBackup(s: State): string {
   validateState(s);
   return JSON.stringify(
     {
       app: 'liftlog',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       data: s,
     } satisfies Backup,
@@ -284,11 +348,15 @@ export function parseBackup(json: string): State {
   }
   const r = rec(raw, 'file');
   if (r.app === 'liftlog') {
-    if (r.schemaVersion !== 1) throw Error('This backup uses an unsupported schema version.');
-    return structuredClone(validateState(r.data));
+    if (r.schemaVersion !== 1 && r.schemaVersion !== 2)
+      throw Error('This backup uses an unsupported schema version.');
+    if (rec(r.data, 'data').schemaVersion !== r.schemaVersion)
+      fail('envelope/data schema version mismatch');
+    return migrateState(r.data);
   }
   if (r._v === 4) return importLegacy(r);
-  if (r.schemaVersion === 1 && r.profile && r.workouts) return structuredClone(validateState(r));
+  if ((r.schemaVersion === 1 || r.schemaVersion === 2) && r.profile && r.workouts)
+    return migrateState(r);
   throw Error('Unrecognized backup. Choose a LiftLog backup or a Strength Log v4 JSON file.');
 }
 const aliases: Record<string, string> = {

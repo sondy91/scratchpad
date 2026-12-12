@@ -11,11 +11,23 @@ export type Pattern =
   | 'other';
 export type Metric = 'reps' | 'duration' | 'distance';
 export type LoadMode = 'external' | 'bodyweight' | 'assisted';
-export interface Media {
+export interface IllustrationMedia {
   asset: string;
   alt: string;
   kind: 'illustration';
 }
+export interface PhotoFrame {
+  asset: string;
+  alt: string;
+  label: string;
+  caption: string;
+}
+export interface PhotoMedia {
+  kind: 'photos';
+  frames: [PhotoFrame, PhotoFrame];
+  attribution: { name: string; url: string; license: 'Unlicense'; revision: string };
+}
+export type Media = IllustrationMedia | PhotoMedia;
 export interface Exercise {
   id: string;
   name: string;
@@ -134,7 +146,7 @@ export interface Measurement {
   valueCm: number;
 }
 export interface State {
-  schemaVersion: 1;
+  schemaVersion: 2;
   profile: Profile;
   bodyweight: BodyEntry[];
   measurements: Measurement[];
@@ -147,7 +159,7 @@ export interface State {
 }
 export interface Backup {
   app: 'liftlog';
-  schemaVersion: 1;
+  schemaVersion: 2;
   exportedAt: string;
   data: State;
 }

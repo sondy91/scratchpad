@@ -25,3 +25,8 @@
 - Run the checks relevant to each change. Core behavior uses `npm test`; production compilation uses `npm run build`; interface workflows use `npm run test:e2e`; formatting uses `npm run format:check`.
 - For Android changes, build the APK and run Android lint. Follow README.md for the SDK and Java requirements.
 - Keep device-testing limitations explicit. Do not report a compiled APK as tested on a handset unless it was.
+
+## Exercise media
+
+- User prefers male demonstrators only. Inspect both frames before adding a photo pair; do not infer this from exercise metadata. Match the actual variation and explain equipment differences. Keep illustrations where suitable photos are unavailable.
+- Bundle demonstrations for offline use, with source revision, license, and asset hashes. Do not require external video services.

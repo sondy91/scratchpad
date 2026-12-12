@@ -231,7 +231,7 @@ describe('portable backups and legacy migration', () => {
   });
   it('rejects future versions, broken references, invalid RIR and malformed JSON', () => {
     expect(() => parseBackup('{')).toThrow('JSON');
-    expect(() => parseBackup('{"app":"liftlog","schemaVersion":2}')).toThrow('unsupported');
+    expect(() => parseBackup('{"app":"liftlog","schemaVersion":99}')).toThrow('unsupported');
     const s = started();
     s.active!.exercises[0].sets[0].rir = 20;
     expect(() => validateState(s)).toThrow('rir');

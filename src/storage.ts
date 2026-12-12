@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { type State } from './model';
 import { emptyState } from './catalog';
-import { validateState, exportBackup, parseBackup } from './backup';
+import { validateState, migrateState, exportBackup, parseBackup } from './backup';
 
 export interface Backend {
   load(): Promise<string | null>;
@@ -91,7 +91,10 @@ export class Store {
           'Saved data could not be read. It has not been replaced. Export recovery data or restore a backup.',
         );
       }
-      this.state = validateState(value);
+      const next = migrateState(value);
+      if ((value as { schemaVersion: number }).schemaVersion !== next.schemaVersion)
+        await this.backend.save(JSON.stringify(next), true);
+      this.state = next;
     } else await this.backend.save(JSON.stringify(this.state));
   }
   dispatch(change: (draft: State) => void, checkpoint = false): Promise<void> {
@@ -123,7 +126,7 @@ export class Store {
   async recover() {
     const raw = await this.backend.recovery();
     if (!raw) throw Error('No recovery snapshot is available yet.');
-    return validateState(JSON.parse(raw));
+    return migrateState(JSON.parse(raw));
   }
 }
 export const native = Capacitor.isNativePlatform();

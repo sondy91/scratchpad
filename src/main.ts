@@ -1,4 +1,5 @@
 import './style.css';
+import { exerciseGuide, changeGuideFrame, rememberGuideDisclosure } from './exercise-guide';
 import {
   Store,
   BrowserBackend,
@@ -197,7 +198,7 @@ function profileView() {
 }
 function dataView() {
   const s = store.state;
-  return `<div class="eyebrow">YOUR DATA, YOUR DEVICE</div><h2>Keep a copy you control.</h2><article class="card"><h3>Export & backup</h3><p>A readable JSON file includes your profile, exercises, templates, workout and set history, notes, bodyweight, preferences, and any active workout.</p><p class="muted">${s.workouts.length} workouts · ${s.templates.length} templates · ${s.exercises.length} exercises. Save a backup somewhere you control before uninstalling or clearing app data.</p>${button('Export backup', 'export', '', 'primary')}<p class="muted">There are no accounts, analytics trackers, or cloud sync. Uninstalling removes this app’s local data.</p></article><article class="card"><h3>Import & restore</h3><p>Import a LiftLog backup or a Strength Log v4 JSON export. A preview appears before replacement. Your current data is kept as a local recovery snapshot.</p>${button('Choose backup to restore', 'import')}<p class="muted">The original HTML’s browser storage cannot be read directly by the Android app. Export from the old app, then import the JSON here.</p></article><article class="card"><h3>Local recovery snapshot</h3><p class="muted">The previous state is retained before finishing a workout, importing a backup, or deleting history. This stays inside the app and is not a portable backup.</p>${button('Review recovery snapshot', 'recovery')}</article><details class="card"><summary>Export format</summary><p class="muted">LiftLog schema version 1. UTF-8 JSON with app, schemaVersion, exportedAt, and data fields. Instructions and bundled media references are included. Custom media uploads are not supported in this version.</p></details>`;
+  return `<div class="eyebrow">YOUR DATA, YOUR DEVICE</div><h2>Keep a copy you control.</h2><article class="card"><h3>Export & backup</h3><p>A readable JSON file includes your profile, exercises, templates, workout and set history, notes, bodyweight, preferences, and any active workout.</p><p class="muted">${s.workouts.length} workouts · ${s.templates.length} templates · ${s.exercises.length} exercises. Save a backup somewhere you control before uninstalling or clearing app data.</p>${button('Export backup', 'export', '', 'primary')}<p class="muted">There are no accounts, analytics trackers, or cloud sync. Uninstalling removes this app’s local data.</p></article><article class="card"><h3>Import & restore</h3><p>Import a LiftLog backup or a Strength Log v4 JSON export. A preview appears before replacement. Your current data is kept as a local recovery snapshot.</p>${button('Choose backup to restore', 'import')}<p class="muted">The original HTML’s browser storage cannot be read directly by the Android app. Export from the old app, then import the JSON here.</p></article><article class="card"><h3>Local recovery snapshot</h3><p class="muted">The previous state is retained before finishing a workout, importing a backup, or deleting history. This stays inside the app and is not a portable backup.</p>${button('Review recovery snapshot', 'recovery')}</article><details class="card"><summary>Export format</summary><p class="muted">LiftLog schema version 2 (imports versions 1 and 2). UTF-8 JSON with app, schemaVersion, exportedAt, and data fields. Instructions and bundled media references are included. Custom media uploads are not supported in this version.</p></details>`;
 }
 function tick() {
   const s = store.state,
@@ -267,7 +268,7 @@ function showExercise(ex: Exercise) {
   pickerTarget = null;
   openDialog(
     ex.name,
-    `<div class="eyebrow">${h(ex.pattern)} · ${h(ex.category)}</div>${ex.media ? `<img class="demo" src="${h(ex.media.asset)}" alt="${h(ex.media.alt)}"><p class="muted">Simplified position reference.</p>` : ''}<p><strong>Primary:</strong> ${h(ex.primary.join(', ') || 'Not specified')}</p><p><strong>Secondary:</strong> ${h(ex.secondary.join(', ') || 'Not specified')}</p><p><strong>Equipment:</strong> ${h(ex.equipment.join(', '))}</p><p><strong>Setup:</strong> ${h(ex.setup)}</p><p><strong>Movement:</strong> ${h(ex.instructions)}</p><p><strong>Form cues:</strong> ${h(ex.cues)}</p><p class="muted">Default rest: ${ex.restSec}s · beginner rep range: ${ex.beginnerReps.join('–')} · load: ${h(ex.loadBasis)}</p><form id="exercise-notes-form" data-id="${h(ex.id)}">${field('Personal setup · remembered next time', 'setup', ex.personalSetup)}<label>Your notes<textarea name="notes">${h(ex.userNotes)}</textarea></label><button type="submit" class="primary">Save exercise notes</button></form>`,
+    `<div class="eyebrow">${h(ex.pattern)} · ${h(ex.category)}</div>${exerciseGuide(ex, `library:${ex.id}`)}<p><strong>Primary:</strong> ${h(ex.primary.join(', ') || 'Not specified')}</p><p><strong>Secondary:</strong> ${h(ex.secondary.join(', ') || 'Not specified')}</p><p><strong>Equipment:</strong> ${h(ex.equipment.join(', '))}</p><p class="muted">Default rest: ${ex.restSec}s · beginner rep range: ${ex.beginnerReps.join('–')} · load: ${h(ex.loadBasis)}</p><form id="exercise-notes-form" data-id="${h(ex.id)}">${field('Personal setup · remembered next time', 'setup', ex.personalSetup)}<label>Your notes<textarea name="notes">${h(ex.userNotes)}</textarea></label><button type="submit" class="primary">Save exercise notes</button></form>`,
   );
 }
 function newExercise() {
@@ -289,9 +290,15 @@ function move<T>(items: T[], index: number, direction: number) {
     [items[index], items[next]] = [items[next], items[index]];
 }
 
+document.addEventListener('toggle', rememberGuideDisclosure, true);
+
 document.addEventListener('click', async (event) => {
   const el = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
   if (!el) return;
+  if (el.dataset.action === 'media-frame') {
+    changeGuideFrame(el);
+    return;
+  }
   const action = el.dataset.action!,
     key = el.dataset.id ?? '',
     exId = el.dataset.ex ?? '',

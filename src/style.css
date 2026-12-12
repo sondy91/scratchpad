@@ -641,3 +641,53 @@ article {
 .rir-help p {
   max-width: 60ch;
 }
+
+.exercise-guide {
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+}
+.photo-guide {
+  margin-top: 12px;
+}
+.frame-controls {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.frame-controls button {
+  flex: 1;
+  min-height: 48px;
+}
+.frame-controls [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--next);
+}
+figure {
+  margin: 12px 0;
+}
+figure[hidden] {
+  display: none;
+}
+.photo-demo {
+  height: auto;
+  max-height: 320px;
+  background: #101010;
+  border-radius: 8px;
+}
+figcaption {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.guide-steps section {
+  margin: 16px 0;
+}
+.guide-steps h4 {
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.media-credit {
+  font-size: 11px;
+}

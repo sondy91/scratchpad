@@ -1,3 +1,4 @@
+import { bundledPhotos } from './media-library';
 import {
   type Exercise,
   type Pattern,
@@ -196,7 +197,7 @@ const seeds: Seed[] = [
     'squat',
     ['Quadriceps', 'Glutes'],
     ['Dumbbells'],
-    'Hold one light dumbbell close to your chest with feet comfortably spaced.',
+    'Hold one light dumbbell or kettlebell close to your chest with feet comfortably spaced.',
     'Squat through a controlled, comfortable range and stand.',
     'Keep feet planted and choose a depth you can control.',
     120,
@@ -326,11 +327,11 @@ export function catalog(): Exercise[] {
       media:
         metric === 'duration'
           ? null
-          : {
+          : (bundledPhotos(key) ?? {
               asset: `/media/${key}.svg`,
               alt: `${name}: start and finish position reference`,
               kind: 'illustration',
-            },
+            }),
       custom: false,
     }),
   );
@@ -377,7 +378,7 @@ export function exampleTemplate(which: string, exercises: Exercise[]): Template 
 }
 export function emptyState(): State {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: { heightCm: null, experience: 'beginner', goal: 'mixed', equipment: '', notes: '' },
     bodyweight: [],
     measurements: [],
