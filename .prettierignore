@@ -1,0 +1,7 @@
+node_modules
+dist
+android
+artifacts
+test-results
+.tools
+package-lock.json
