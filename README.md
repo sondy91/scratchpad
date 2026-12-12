@@ -5,7 +5,7 @@ A private, local-first strength-training log, adapted from the supplied Strength
 ## What works
 
 - Profile, equipment, goals, dated bodyweight entries, and optional body measurements.
-- Searchable exercise library, custom exercises, written setup/form instructions, personal setup memory, and original bundled SVG position references.
+- Searchable exercise library, custom exercises, written setup/form instructions, personal setup memory, ten offline male photo guides with position captions, and SVG references for other exercises.
 - Editable full-body A/B examples and the prototype's Foundation A–D sessions. Templates support ordered exercises, sets, rep ranges, rest, optional loads, and setup/instruction overrides.
 - Template or blank workouts, plus retrospective logging with a chosen date/duration. Exercises and sets can be added, reordered, or removed during a workout.
 - Actual load/reps, optional RIR with plain-language help, completion/skipping, set/exercise feedback, and notes. Number fields support direct keyboard entry; Enter saves the focused set.
@@ -16,7 +16,7 @@ A private, local-first strength-training log, adapted from the supplied Strength
 
 ## Personal Android downloads and updates
 
-[Download the current APK](https://raw.githubusercontent.com/sondy91/scratchpad/liftlog/downloads/liftlog-0.1.1.apk). This is a normal HTTPS link for Android; chat-local workspace links may not work on mobile.
+[Download the current APK](https://raw.githubusercontent.com/sondy91/scratchpad/liftlog/downloads/liftlog-0.1.2.apk). This is a normal HTTPS link for Android; chat-local workspace links may not work on mobile.
 
 LiftLog is intended for personal sideloading. See [verified update builds and key custody](docs/PERSONAL_ANDROID_UPDATES.md) and [measured storage growth / offline image sources](docs/STORAGE_AND_MEDIA.md). No App Store account or runtime cloud service is required.
 
@@ -62,8 +62,9 @@ Do not uninstall to update unless you have exported your data: uninstalling remo
 
 - `src/model.ts`: typed profile, exercise, prescription, workout snapshot, set result, feedback, and timer records.
 - `src/domain.ts`: workout transitions, previous performance, timing, duration estimates, comparable volume, and non-mutating progression suggestions.
+- `src/media-library.ts` / `src/exercise-guide.ts`: curated offline photo descriptors and shared beginner guides.
 - `src/catalog.ts`: neutral exercise instructions and optional editable example routines. Examples are data, not program-specific routing.
-- `src/backup.ts`: schema validation, versioned serialization, reference checks, and legacy v4 migration.
+- `src/backup.ts`: schema validation, versioned serialization, reference checks, version 1 → 2 migration, and legacy v4 import.
 - `src/storage.ts`: serialized commits and platform adapters. UI state changes are published only after a successful durable write.
 - `src/view.ts` / `src/main.ts`: escaped DOM views, interaction handling, and transient navigation/editor state.
 - Android `LocalStorePlugin`: private SQLite snapshots and user-selected JSON documents; independent of workout rules.
@@ -85,12 +86,12 @@ See [the export format](docs/EXPORT_FORMAT.md) and [verification notes](docs/VER
 ## Deliberate limits
 
 - No background notifications, audio alarms, cloud synchronization, or subscriptions. Timers use timestamps and recover accurately on return.
-- Exercise visuals are simplified position references, not full motion demonstrations. Custom image/video uploads are deferred; the media descriptor is separate from exercise logic so assets can be replaced later.
+- Exercise visuals are two-position photo guides or schematic illustrations, rather than full motion demonstrations. Custom image/video uploads are deferred; the media descriptor is separate from exercise logic so assets can be replaced later.
 - Duration and rep-max estimates are approximate. Volume compares only the same exercise/load basis, and excludes bodyweight, assisted, timed, distance-based, skipped, and legacy-target sets.
 - No injury diagnosis or promises that a particular exercise fixes pain.
 - Physical Android device testing, including manufacturer-specific file providers and app-upgrade behavior, remains part of release acceptance.
 
-The implementation deliberately uses system fonts and bundled SVGs, with no font CDN or YouTube dependency. Regenerate the original SVG references with `python scripts/generate-media.py` if their source changes.
+The implementation uses system fonts and bundled JPEG/SVG files, with no font CDN or YouTube dependency. See [exercise sources and selection](docs/EXERCISE_MEDIA.md). Regenerate the original SVG references with `python scripts/generate-media.py` if their source changes.
 
 ## Source backup and Git workflow
 

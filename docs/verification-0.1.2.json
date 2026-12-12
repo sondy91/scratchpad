@@ -1,0 +1,37 @@
+{
+  "version": "0.1.2",
+  "sourceCommit": "0d8acf74ef6ebd48ba681470ed9ad21fb180616e",
+  "checks": {
+    "domainPersistenceMediaTests": 33,
+    "phoneDesktopBrowserScenarios": 10,
+    "productionBuild": "passed",
+    "formatting": "passed",
+    "androidAssembly": "passed",
+    "androidLint": "passed",
+    "physicalDevice": "not tested",
+    "emulatorInstallation": "not tested"
+  },
+  "android": {
+    "appId": "app.liftlog.local",
+    "versionName": "0.1.2",
+    "versionCode": 3,
+    "signingCertificateSha256": "26803df6f49c29f23627d7414109ffc3baba3a339b6551d2673719b304019990",
+    "sha256": "65576a20fe2434be0b691342058f623cb6ba84e5dc61ad2096c048789433a444",
+    "file": "liftlog-0.1.2.apk"
+  },
+  "packageInspection": {
+    "apk": "liftlog-0.1.2.apk",
+    "sha256": "65576a20fe2434be0b691342058f623cb6ba84e5dc61ad2096c048789433a444",
+    "bytes": 5229513,
+    "bundledIllustrations": 19,
+    "bundledPhotographs": 20,
+    "photoSourceRevision": "c8b21064cd8f2f36263125e21edb98eab00286b6",
+    "photoHashesAndLicenseVerified": true,
+    "internetPermission": false,
+    "broadStoragePermission": false,
+    "automaticAndroidBackup": false,
+    "nativeSQLitePluginPackaged": true,
+    "bundledAssetsMatchProductionBuild": true
+  },
+  "download": "https://raw.githubusercontent.com/sondy91/scratchpad/liftlog/downloads/liftlog-0.1.2.apk"
+}

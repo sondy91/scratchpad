@@ -13,6 +13,12 @@
       "versionCode": 2,
       "file": "liftlog-0.1.1.apk",
       "sha256": "a3e6b78cbc89cff26325204464b6a1c578b239e3a2e8e201c0278415dea73b44"
+    },
+    {
+      "versionName": "0.1.2",
+      "versionCode": 3,
+      "file": "liftlog-0.1.2.apk",
+      "sha256": "65576a20fe2434be0b691342058f623cb6ba84e5dc61ad2096c048789433a444"
     }
   ]
 }

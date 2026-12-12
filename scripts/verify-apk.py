@@ -34,12 +34,26 @@ with zipfile.ZipFile(apk) as package:
     assert not config['server'].get('url'), 'APK must not load a remote server'
     assert config['android']['allowMixedContent'] is False
     media_count = sum(name.startswith('assets/public/media/') and name.endswith('.svg') for name in names)
+    photo_manifest = json.loads(package.read('assets/public/media/photos/attribution.json'))
+    photo_count = 0
+    for exercise in photo_manifest['exercises']:
+        assert len(exercise['files']) == 2
+        for frame in exercise['files']:
+            asset = 'assets/public' + frame['asset']
+            assert hashlib.sha256(package.read(asset)).hexdigest() == frame['sha256'], asset
+            photo_count += 1
+    assert 'public domain' in package.read('assets/public/media/photos/LICENSE.txt').decode()
+    assert photo_count == 20, 'Expected all ten curated photo pairs'
+
 
 result = {
     'apk': apk.name,
     'sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
     'bytes': apk.stat().st_size,
     'bundledIllustrations': media_count,
+    'bundledPhotographs': photo_count,
+    'photoSourceRevision': photo_manifest['revision'],
+    'photoHashesAndLicenseVerified': True,
     'internetPermission': False,
     'broadStoragePermission': False,
     'automaticAndroidBackup': False,
