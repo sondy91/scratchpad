@@ -5,6 +5,7 @@
 - Configured backup remote: `https://github.com/sondy91/scratchpad.git`, branch `liftlog`. On 2026-12-12 the user explicitly approved publishing LiftLog's source code and Git history publicly here. Routine commits and pushes for this project are authorized; do not ask again for that same approval. This branch contains LiftLog's independent project history; do not merge into or push to Scratchpad's `main` branch without a new user request.
 
 - The user explicitly wants frequent commits and pushes. Commit each coherent, verified milestone during development, and push it to the configured origin branch. Do not leave an entire development session uncommitted.
+- Use the verified GitHub no-reply commit email `6412733+sondy91@users.noreply.github.com` for this repository. GitHub rejects publication of the user's private email; keep that privacy protection enabled.
 - Push completed checkpoints before ending a work session unless the user asks otherwise. Verify that the remote branch matches the local commit before describing the work as backed up.
 - Preserve existing user edits. Do not force-push, rewrite published history, or change repository visibility without explicit authorization.
 - Commit source, tests, migrations, documentation, and build configuration. Keep workout exports, local databases, environment secrets, signing keys, dependencies, and build caches out of Git.
