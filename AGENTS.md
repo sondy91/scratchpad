@@ -2,6 +2,8 @@
 
 ## Git checkpoints
 
+- Backup remote: `https://github.com/sondy91/scratchpad.git`, branch `liftlog`. The user explicitly selected this existing public repository. This branch contains LiftLog's independent project history; do not merge into or push to Scratchpad's `main` branch without a new user request.
+
 - The user explicitly wants frequent commits and pushes. Commit each coherent, verified milestone during development, and push it to the configured origin branch. Do not leave an entire development session uncommitted.
 - Push completed checkpoints before ending a work session unless the user asks otherwise. Verify that the remote branch matches the local commit before describing the work as backed up.
 - Preserve existing user edits. Do not force-push, rewrite published history, or change repository visibility without explicit authorization.
