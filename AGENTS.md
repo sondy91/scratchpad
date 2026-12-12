@@ -10,6 +10,7 @@
 - Preserve existing user edits. Do not force-push, rewrite published history, or change repository visibility without explicit authorization.
 - Commit source, tests, migrations, documentation, and build configuration. Keep workout exports, local databases, environment secrets, signing keys, dependencies, and build caches out of Git.
 - Application data stays local. A source-code backup on GitHub is separate from the app's explicit JSON backup/restore feature.
+- Versioned APKs in `downloads/` are intentional distributable artifacts: the user needs working HTTPS installation links. Keep other build outputs ignored. Never include a keystore, private key, or signing password in a download commit; `.signing/` is private and ignored.
 
 ## Implementation and checks
 

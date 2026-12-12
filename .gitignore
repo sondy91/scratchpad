@@ -18,6 +18,10 @@ android/**/build/
 *.sqlite3
 *.apk
 *.aab
+!downloads/*.apk
+.signing/
+*.p12
+*.pfx
 /backups/
 /exports/
 /liftlog-*.json
