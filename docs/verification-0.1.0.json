@@ -1,0 +1,44 @@
+{
+  "verifiedAt": "2026-12-12T18:56:20.361428+00:00",
+  "unitAndPersistenceTests": {
+    "passed": 27,
+    "failed": 0
+  },
+  "browserWorkflowTests": {
+    "passed": 6,
+    "failed": 0,
+    "viewports": ["390x844", "1280x900"]
+  },
+  "productionBuild": "passed",
+  "formatCheck": "passed",
+  "androidDebugBuild": "passed",
+  "androidLint": {
+    "errors": 0,
+    "warnings": 8,
+    "warningIds": [
+      "AndroidGradlePluginVersion",
+      "GradleDependency",
+      "MonochromeLauncherIcon",
+      "ObsoleteSdkInt",
+      "UnusedResources"
+    ]
+  },
+  "apkSignature": "verified (Android debug certificate; APK v2 signature)",
+  "inspection": {
+    "apk": "app-debug.apk",
+    "sha256": "1ff872e3d558f88103710bc8d6c893b9db14f6dc4eb3356408d150ea81048a09",
+    "bytes": 4072378,
+    "bundledIllustrations": 19,
+    "internetPermission": false,
+    "broadStoragePermission": false,
+    "automaticAndroidBackup": false,
+    "nativeSQLitePluginPackaged": true,
+    "bundledAssetsMatchProductionBuild": true
+  },
+  "physicalDeviceTested": false,
+  "limitations": [
+    "No physical handset/emulator runtime validation",
+    "No background notifications/audio alarms",
+    "Simplified offline position references; no custom media uploads"
+  ]
+}

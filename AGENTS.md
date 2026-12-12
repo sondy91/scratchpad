@@ -1,0 +1,17 @@
+# LiftLog development conventions
+
+## Git checkpoints
+
+- The user explicitly wants frequent commits and pushes. Commit each coherent, verified milestone during development, and push it to the configured origin branch. Do not leave an entire development session uncommitted.
+- Push completed checkpoints before ending a work session unless the user asks otherwise. Verify that the remote branch matches the local commit before describing the work as backed up.
+- Preserve existing user edits. Do not force-push, rewrite published history, or change repository visibility without explicit authorization.
+- Commit source, tests, migrations, documentation, and build configuration. Keep workout exports, local databases, environment secrets, signing keys, dependencies, and build caches out of Git.
+- Application data stays local. A source-code backup on GitHub is separate from the app's explicit JSON backup/restore feature.
+
+## Implementation and checks
+
+- Preserve the plain TypeScript/DOM architecture and existing visual style. Keep workout, timing, progression, and migration rules independently testable.
+- Use schema migrations; never silently reset unreadable local data.
+- Run the checks relevant to each change. Core behavior uses `npm test`; production compilation uses `npm run build`; interface workflows use `npm run test:e2e`; formatting uses `npm run format:check`.
+- For Android changes, build the APK and run Android lint. Follow README.md for the SDK and Java requirements.
+- Keep device-testing limitations explicit. Do not report a compiled APK as tested on a handset unless it was.

@@ -85,3 +85,9 @@ See [the export format](docs/EXPORT_FORMAT.md) and [verification notes](docs/VER
 - Physical Android device testing, including manufacturer-specific file providers and app-upgrade behavior, remains part of release acceptance.
 
 The implementation deliberately uses system fonts and bundled SVGs, with no font CDN or YouTube dependency. Regenerate the original SVG references with `python scripts/generate-media.py` if their source changes.
+
+## Source backup and Git workflow
+
+The source repository is [sondy91/liftlog](https://github.com/sondy91/liftlog) (private). Commit and push each coherent, verified development milestone, and verify that the remote branch matches the local commit before reporting a successful backup. See `AGENTS.md` for the standing development instructions.
+
+Source backup does not upload workout data. JSON exports, local databases, signing keys, environment secrets, dependencies, and build caches are excluded from Git. The initial milestone verification record is preserved in `docs/verification-0.1.0.json`.
