@@ -14,6 +14,12 @@ A private, local-first strength-training log, adapted from the supplied Strength
 - Versioned JSON export/restore including active workouts. Validated legacy v4 import, local recovery snapshots, and explicit save failures.
 - Android APK with private SQLite persistence and Android's document picker for JSON files. No Internet/storage permissions, accounts, tracking, or automatic cloud backup.
 
+## Personal Android downloads and updates
+
+[Download the current APK](https://raw.githubusercontent.com/sondy91/scratchpad/liftlog/downloads/liftlog-0.1.1.apk). This is a normal HTTPS link for Android; chat-local workspace links may not work on mobile.
+
+LiftLog is intended for personal sideloading. See [verified update builds and key custody](docs/PERSONAL_ANDROID_UPDATES.md) and [measured storage growth / offline image sources](docs/STORAGE_AND_MEDIA.md). No App Store account or runtime cloud service is required.
+
 ## Develop
 
 Use Node 22.12+ (Node 24 was used here).

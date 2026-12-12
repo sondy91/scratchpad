@@ -7,8 +7,8 @@ android {
         applicationId "app.liftlog.local"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode = (project.findProperty('liftlogVersionCode') ?: '1').toInteger()
+        versionName = project.findProperty('liftlogVersionName') ?: '0.1.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Personal-update builds explicitly supply the existing private signing identity.
+    // Plain development builds retain Android's normal debug-signing behavior.
+    def personalStore = System.getenv('LIFTLOG_KEYSTORE')
+    signingConfigs {
+        if (personalStore) {
+            personal {
+                storeFile file(personalStore)
+                storePassword System.getenv('LIFTLOG_STORE_PASSWORD')
+                keyAlias System.getenv('LIFTLOG_KEY_ALIAS')
+                keyPassword System.getenv('LIFTLOG_KEY_PASSWORD') ?: System.getenv('LIFTLOG_STORE_PASSWORD')
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (personalStore) signingConfig signingConfigs.personal
+        }
         release {
+            if (personalStore) signingConfig signingConfigs.personal
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

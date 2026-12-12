@@ -12,6 +12,12 @@
 - Application data stays local. A source-code backup on GitHub is separate from the app's explicit JSON backup/restore feature.
 - Versioned APKs in `downloads/` are intentional distributable artifacts: the user needs working HTTPS installation links. Keep other build outputs ignored. Never include a keystore, private key, or signing password in a download commit; `.signing/` is private and ignored.
 
+## Personal Android distribution
+
+- Keep application ID `app.liftlog.local` and the signing certificate pinned in `downloads/releases.json` for compatible updates. Use `scripts/build-personal-android.py` and an increasing version code when distributing updates.
+- Never regenerate or replace a missing signing key silently. The existing private key is retained in ignored `.signing/`; a private off-workspace backup is still required. Keep every signing secret out of Git and APK download commits.
+- Personal sideloading is the intended distribution method. Do not introduce App Store publishing, accounts, cloud sync, or automatic update downloads.
+
 ## Implementation and checks
 
 - Preserve the plain TypeScript/DOM architecture and existing visual style. Keep workout, timing, progression, and migration rules independently testable.
